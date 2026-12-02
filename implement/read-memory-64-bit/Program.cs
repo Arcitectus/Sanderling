@@ -2,6 +2,8 @@ using McMaster.Extensions.CommandLineUtils;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -68,9 +70,13 @@ class Program
 
                         Console.WriteLine("Starting to collect the sample...");
 
-                        var processSampleFile = GetProcessSampleFileFromProcessId(processId);
+                        var (processSampleFile, firstError) = GetProcessSampleFileFromProcessId(processId);
 
-                        Console.WriteLine("Completed collecting the sample.");
+                        if (firstError is null)
+                            Console.WriteLine("Completed collecting the sample.");
+
+                        else
+                            Console.Error.WriteLine($"Sample collection was incomplete. {firstError}");
 
                         var processSampleId =
                             Convert.ToHexStringLower(
@@ -78,9 +84,28 @@ class Program
 
                         var fileName = "process-sample-" + processSampleId[..10] + ".zip";
 
-                        System.IO.File.WriteAllBytes(fileName, processSampleFile);
+                        try
+                        {
+                            File.WriteAllBytes(fileName, processSampleFile);
+                        }
+                        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                        {
+                            Console.Error.WriteLine(
+                                $"Could not save sample for PID {processId} to '{fileName}': {exception.Message}");
+
+                            return 1;
+                        }
+
+                        if (firstError is not null)
+                        {
+                            Console.WriteLine(
+                                $"Saved incomplete sample to '{Path.GetFullPath(fileName)}'. See copy-memory-log in the ZIP for details.");
+
+                            return 1;
+                        }
 
                         Console.WriteLine("Saved sample {0} to file '{1}'.", processSampleId, fileName);
+                        return 0;
                     });
             });
 
@@ -207,7 +232,8 @@ class Program
                                     ?
                                     ImmutableList.Create(ParseULong(rootAddressArgument))
                                     :
-                                    EveOnline64.EnumeratePossibleAddressesForUIRootObjectsFromProcessId(processId.Value);
+                                    EveOnline64.EnumeratePossibleAddressesForUIRootObjectsFromProcessId(
+                                        processId.Value);
 
                                 return (new MemoryReaderFromLiveProcess(processId.Value), possibleRootAddresses);
                             }
@@ -225,7 +251,9 @@ class Program
                                         ParseULong(rootAddressArgument));
                             }
 
-                            return GetMemoryReaderAndRootAddressesFromProcessSampleFile(System.IO.File.ReadAllBytes(sourceFileArgument));
+                            return
+                                GetMemoryReaderAndRootAddressesFromProcessSampleFile(
+                                    System.IO.File.ReadAllBytes(sourceFileArgument));
                         }
 
                         var (memoryReader, uiRootCandidatesAddresses) = GetMemoryReaderAndRootAddresses();
@@ -345,25 +373,35 @@ class Program
         return app.Execute(args);
     }
 
-    static byte[] GetProcessSampleFileFromProcessId(int processId)
+    static (byte[] zipFile, string firstError) GetProcessSampleFileFromProcessId(int processId)
     {
-        var process = System.Diagnostics.Process.GetProcessById(processId);
-
         var beginMainWindowClientAreaScreenshotBmp =
-            BMPFileFromBitmap(GetScreenshotOfWindowClientAreaAsBitmap(process.MainWindowHandle));
+            TryCaptureClientAreaScreenshot(processId, "Begin", out var beginScreenshotError);
 
-        var (committedRegions, logEntries) =
-            EveOnline64.ReadCommittedMemoryRegionsWithContentFromProcessId(processId);
+        var (committedRegions, memoryLog, memoryError) =
+            EveOnline64.ReadCommittedMemoryRegionsWithDiagnostics(processId, readContent: true);
 
         var endMainWindowClientAreaScreenshotBmp =
-            BMPFileFromBitmap(GetScreenshotOfWindowClientAreaAsBitmap(process.MainWindowHandle));
+            TryCaptureClientAreaScreenshot(processId, "End", out var endScreenshotError);
 
-        return
+        var logEntries = ImmutableList.CreateBuilder<string>();
+
+        if (beginScreenshotError is not null)
+            logEntries.Add(beginScreenshotError);
+
+        logEntries.AddRange(memoryLog);
+
+        if (endScreenshotError is not null)
+            logEntries.Add(endScreenshotError);
+
+        var zipFile =
             ProcessSample.ZipArchiveFromProcessSample(
                 committedRegions,
-                logEntries,
+                logEntries.ToImmutable(),
                 beginMainWindowClientAreaScreenshotBmp: beginMainWindowClientAreaScreenshotBmp,
                 endMainWindowClientAreaScreenshotBmp: endMainWindowClientAreaScreenshotBmp);
+
+        return (zipFile, memoryError ?? beginScreenshotError ?? endScreenshotError);
     }
 
     //  Screenshot implementation found at https://github.com/Viir/bots/blob/225c680115328d9ba0223760cec85d56f2ea9a87/implement/templates/locate-object-in-window/src/BotEngine/VolatileHostWindowsApi.elm#L479-L557
@@ -443,43 +481,75 @@ class Program
         return asBitmap;
     }
 
-    static public System.Drawing.Bitmap GetScreenshotOfWindowClientAreaAsBitmap(IntPtr windowHandle)
+    static byte[] TryCaptureClientAreaScreenshot(int processId, string phase, out string error)
     {
-        SetProcessDPIAware();
+        var operation = "Process.GetProcessById";
+        var context = $"PID {processId}";
 
-        var clientRect = new WinApi.Rect();
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(processId);
 
-        if (WinApi.GetClientRect(windowHandle, ref clientRect) == IntPtr.Zero)
+            operation = "Process.MainWindowHandle";
+            var windowHandle = process.MainWindowHandle;
+
+            if (windowHandle == IntPtr.Zero)
+                throw new InvalidOperationException("The process has no main window.");
+
+            SetProcessDPIAware();
+            context += $", window 0x{windowHandle:X}";
+
+            operation = nameof(WinApi.GetClientRect);
+            var clientRect = new WinApi.Rect();
+
+            if (!WinApi.GetClientRect(windowHandle, ref clientRect))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            var leftTop = new WinApi.Point { x = clientRect.left, y = clientRect.top };
+            var rightBottom = new WinApi.Point { x = clientRect.right, y = clientRect.bottom };
+
+            operation = $"{nameof(WinApi.ClientToScreen)} (top left)";
+
+            if (!WinApi.ClientToScreen(windowHandle, ref leftTop))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            operation = $"{nameof(WinApi.ClientToScreen)} (bottom right)";
+
+            if (!WinApi.ClientToScreen(windowHandle, ref rightBottom))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            int width = rightBottom.x - leftTop.x;
+            int height = rightBottom.y - leftTop.y;
+            context += $", client area {width}x{height} at ({leftTop.x}, {leftTop.y})";
+
+            operation = "Bitmap creation";
+
+            using var bitmap =
+                new System.Drawing.Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+
+            operation = "Graphics.FromImage";
+            using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+
+            operation = "Graphics.CopyFromScreen";
+            graphics.CopyFromScreen(leftTop.x, leftTop.y, 0, 0, new System.Drawing.Size(width, height));
+
+            operation = "BMP encoding";
+            var bmp = BMPFileFromBitmap(bitmap);
+            error = null;
+            return bmp;
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or ExternalException)
+        {
+            var detail =
+                exception is Win32Exception nativeError
+                ?
+                WinApi.FormatError(nativeError.NativeErrorCode)
+                :
+                $"{exception.GetType().Name} (HRESULT 0x{exception.HResult:X8}): {exception.Message}";
+
+            error = $"ERROR: {phase} screenshot for {context}: {operation} failed: {detail}";
             return null;
-
-        var clientRectLeftTop = new WinApi.Point { x = clientRect.left, y = clientRect.top };
-        var clientRectRightBottom = new WinApi.Point { x = clientRect.right, y = clientRect.bottom };
-
-        WinApi.ClientToScreen(windowHandle, ref clientRectLeftTop);
-        WinApi.ClientToScreen(windowHandle, ref clientRectRightBottom);
-
-        clientRect =
-            new WinApi.Rect
-            {
-                left = clientRectLeftTop.x,
-                top = clientRectLeftTop.y,
-                right = clientRectRightBottom.x,
-                bottom = clientRectRightBottom.y
-            };
-
-        int width = clientRect.right - clientRect.left;
-        int height = clientRect.bottom - clientRect.top;
-        var asBitmap = new System.Drawing.Bitmap(width, height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
-
-        System.Drawing.Graphics.FromImage(asBitmap).CopyFromScreen(
-            clientRect.left,
-            clientRect.top,
-            0,
-            0,
-            new System.Drawing.Size(width, height),
-            System.Drawing.CopyPixelOperation.SourceCopy);
-
-        return asBitmap;
+        }
     }
 
     static void SetProcessDPIAware()

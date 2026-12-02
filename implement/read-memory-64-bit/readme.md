@@ -23,7 +23,7 @@ It specifies the ID of the game client process assigned by the Windows operating
 
 ### save-process-sample
 
-The `save-process-sample` command saves a sample of the process to a file. This sample includes all committed memory regions, so we can use it to support memory reading development.
+The `save-process-sample` command saves readable committed memory regions and before/after screenshots of the process's main window to a ZIP file. If memory capture or a screenshot fails, the command saves the data it collected, reports the problem and ZIP path, and exits with a nonzero status. See `copy-memory-log` in the ZIP for details.
 
 Below is an example of a full command to use the tool:
 ```cmd

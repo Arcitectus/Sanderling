@@ -19,12 +19,8 @@ public class EveOnline64
     }
 
     static public (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> logEntries)
-        ReadCommittedMemoryRegionsWithContentFromProcessId(int processId)
-    {
-        var genericResult = ReadCommittedMemoryRegionsFromProcessId(processId, readContent: true);
-
-        return genericResult;
-    }
+        ReadCommittedMemoryRegionsWithContentFromProcessId(int processId) =>
+        ReadCommittedMemoryRegionsFromProcessId(processId, readContent: true);
 
     static public (IImmutableList<(ulong baseAddress, ulong length)> memoryRegions, IImmutableList<string> logEntries)
         ReadCommittedMemoryRegionsWithoutContentFromProcessId(int processId)
@@ -44,102 +40,190 @@ public class EveOnline64
         int processId,
         bool readContent)
     {
-        var logEntries = new List<string>();
+        var (memoryRegions, logEntries, _) =
+            ReadCommittedMemoryRegionsWithDiagnostics(processId, readContent);
 
-        void logLine(string lineText)
+        return (memoryRegions, logEntries);
+    }
+
+    internal static (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> logEntries, string firstError)
+        ReadCommittedMemoryRegionsWithDiagnostics(int processId, bool readContent)
+    {
+        var logEntries = new List<string>();
+        var committedRegions = new List<SampleMemoryRegion>();
+        string firstError = null;
+
+        void LogError(string message)
         {
-            logEntries.Add(lineText);
-            //  Console.WriteLine(lineText);
+            var entry = $"ERROR: PID {processId}: {message}";
+            logEntries.Add(entry);
+            firstError ??= entry;
         }
 
-        logLine("Reading from process " + processId + ".");
+        const WinApi.ProcessAccessFlags access =
+            WinApi.ProcessAccessFlags.QueryInformation | WinApi.ProcessAccessFlags.VirtualMemoryRead;
 
-        var processHandle =
-            WinApi.OpenProcess(
-                (int)(WinApi.ProcessAccessFlags.QueryInformation | WinApi.ProcessAccessFlags.VirtualMemoryRead),
-                false,
-                dwProcessId: processId);
+        logEntries.Add(
+            $"Reading from process {processId} (capture architecture: {RuntimeInformation.ProcessArchitecture}).");
 
-        long address = 0;
+        var processHandle = WinApi.OpenProcess((int)access, false, dwProcessId: processId);
 
-        var committedRegions = new List<SampleMemoryRegion>();
-
-        do
+        if (processHandle == IntPtr.Zero)
         {
-            int result =
-                WinApi.VirtualQueryEx(
-                    processHandle,
-                    lpAddress: (IntPtr)address,
-                    out WinApi.MEMORY_BASIC_INFORMATION64 m,
-                    (uint)Marshal.SizeOf<WinApi.MEMORY_BASIC_INFORMATION64>());
+            var errorCode = Marshal.GetLastWin32Error();
+            LogError($"OpenProcess failed (requested access: {access}): {WinApi.FormatError(errorCode)}");
+            return ([], logEntries.ToImmutableList(), firstError);
+        }
 
-            var regionProtection = (WinApi.MemoryInformationProtection)m.Protect;
+        try
+        {
+            ulong address = 0;
+            var infoSize = (nuint)Marshal.SizeOf<WinApi.MEMORY_BASIC_INFORMATION64>();
 
-            logLine(
-                $"{m.BaseAddress}-" +
-                $"{(uint)m.BaseAddress + (uint)m.RegionSize - 1} : {m.RegionSize}" +
-                $" bytes result={result}, state={(WinApi.MemoryInformationState)m.State}" +
-                $", type={(WinApi.MemoryInformationType)m.Type}, protection={regionProtection}");
-
-            if (address == (long)m.BaseAddress + (long)m.RegionSize)
-                break;
-
-            address = (long)m.BaseAddress + (long)m.RegionSize;
-
-            if (m.State != (int)WinApi.MemoryInformationState.MEM_COMMIT)
-                continue;
-
-            var protectionFlagsToSkip =
-                WinApi.MemoryInformationProtection.PAGE_GUARD |
-                WinApi.MemoryInformationProtection.PAGE_NOACCESS;
-
-            var matchingFlagsToSkip = protectionFlagsToSkip & regionProtection;
-
-            if (matchingFlagsToSkip != 0)
+            while (true)
             {
-                logLine($"Skipping region beginning at {m.BaseAddress:X} as it has flags {matchingFlagsToSkip}.");
-                continue;
-            }
+                var result = WinApi.VirtualQueryEx(processHandle, (IntPtr)address, out var region, infoSize);
 
-            var regionBaseAddress = m.BaseAddress;
-
-            byte[] regionContent = null;
-
-            if (readContent)
-            {
-                UIntPtr bytesRead = UIntPtr.Zero;
-                var regionContentBuffer = new byte[(long)m.RegionSize];
-
-                WinApi.ReadProcessMemory(
-                    processHandle,
-                    regionBaseAddress,
-                    regionContentBuffer,
-                    (UIntPtr)regionContentBuffer.LongLength,
-                    ref bytesRead);
-
-                if (bytesRead.ToUInt64() != (ulong)regionContentBuffer.LongLength)
+                if (result == 0)
                 {
-                    throw new Exception(
-                        $"Failed to ReadProcessMemory at 0x{regionBaseAddress:X}: Only read " + bytesRead + " bytes.");
+                    var errorCode = Marshal.GetLastWin32Error();
+
+                    // Above the target's highest accessible address, VirtualQueryEx returns ERROR_INVALID_PARAMETER.
+                    if (address != 0 && errorCode == WinApi.ErrorInvalidParameter)
+                    {
+                        if (!WinApi.GetExitCodeProcess(processHandle, out var exitCode))
+                        {
+                            var exitCodeError = Marshal.GetLastWin32Error();
+
+                            LogError(
+                                $"VirtualQueryEx failed at 0x{address:X} ({WinApi.FormatError(errorCode)}). " +
+                                $"Could not check whether the process exited: GetExitCodeProcess failed: {WinApi.FormatError(exitCodeError)}");
+                        }
+                        else if (exitCode != WinApi.StillActive)
+                        {
+                            LogError(
+                                $"VirtualQueryEx failed at 0x{address:X} ({WinApi.FormatError(errorCode)}). " +
+                                $"The process exited with code {exitCode} (0x{exitCode:X}).");
+                        }
+                        else
+                        {
+                            logEntries.Add(
+                                $"Reached the end of the address space at 0x{address:X} " +
+                                $"(VirtualQueryEx: {WinApi.FormatError(errorCode)}).");
+                        }
+                    }
+                    else
+                    {
+                        LogError($"VirtualQueryEx failed at 0x{address:X}: {WinApi.FormatError(errorCode)}");
+                    }
+
+                    break;
                 }
 
-                regionContent = regionContentBuffer;
+                if (result != infoSize)
+                {
+                    LogError($"VirtualQueryEx at 0x{address:X} returned {result} bytes; expected {infoSize}.");
+                    break;
+                }
+
+                if (region.BaseAddress > address ||
+                    region.RegionSize > ulong.MaxValue - region.BaseAddress ||
+                    region.BaseAddress + region.RegionSize <= address)
+                {
+                    LogError(
+                        $"VirtualQueryEx at 0x{address:X} returned an invalid region: " +
+                        $"base 0x{region.BaseAddress:X}, size {region.RegionSize} bytes.");
+
+                    break;
+                }
+
+                address = region.BaseAddress + region.RegionSize;
+                var regionProtection = (WinApi.MemoryInformationProtection)region.Protect;
+
+                logEntries.Add(
+                    $"0x{region.BaseAddress:X}-0x{address - 1:X} : {region.RegionSize}" +
+                    $" bytes result={result}, state={(WinApi.MemoryInformationState)region.State}" +
+                    $", type={(WinApi.MemoryInformationType)region.Type}, protection={regionProtection}");
+
+                if (region.State != (int)WinApi.MemoryInformationState.MEM_COMMIT)
+                    continue;
+
+                var matchingFlagsToSkip =
+                    regionProtection &
+                    (WinApi.MemoryInformationProtection.PAGE_GUARD |
+                    WinApi.MemoryInformationProtection.PAGE_NOACCESS);
+
+                if (matchingFlagsToSkip != 0)
+                {
+                    logEntries.Add(
+                        $"Skipping region beginning at 0x{region.BaseAddress:X} as it has flags {matchingFlagsToSkip}.");
+
+                    continue;
+                }
+
+                if (!readContent)
+                {
+                    committedRegions.Add(new SampleMemoryRegion(region.BaseAddress, region.RegionSize, content: null));
+                    continue;
+                }
+
+                if (region.RegionSize > (ulong)Array.MaxLength)
+                {
+                    LogError(
+                        $"Cannot read region at 0x{region.BaseAddress:X}: {region.RegionSize} bytes " +
+                        $"exceeds the capture buffer limit of {Array.MaxLength} bytes.");
+
+                    continue;
+                }
+
+                var buffer = new byte[(int)region.RegionSize];
+                UIntPtr bytesRead = UIntPtr.Zero;
+
+                var success =
+                    WinApi.ReadProcessMemory(
+                        processHandle,
+                        region.BaseAddress,
+                        buffer,
+                        (UIntPtr)buffer.Length,
+                        ref bytesRead);
+
+                var readError = success ? 0 : Marshal.GetLastWin32Error();
+                var bytesCopied = bytesRead.ToUInt64();
+
+                if (!success || bytesCopied != region.RegionSize)
+                {
+                    var resultDetails = success ? "returned an unexpected byte count" : "failed";
+                    var nativeError = success ? "." : $": {WinApi.FormatError(readError)}";
+
+                    LogError(
+                        $"ReadProcessMemory at 0x{region.BaseAddress:X} {resultDetails} " +
+                        $"(read {bytesCopied} of {region.RegionSize} bytes){nativeError}");
+                }
+
+                if (bytesCopied > 0 && bytesCopied <= region.RegionSize)
+                {
+                    committedRegions.Add(
+                        new SampleMemoryRegion(region.BaseAddress, bytesCopied, buffer.AsMemory(0, (int)bytesCopied)));
+                }
             }
-
-            committedRegions.Add(
-                new SampleMemoryRegion(
-                    baseAddress: regionBaseAddress,
-                    length: m.RegionSize,
-                    content: regionContent));
-
         }
-        while (true);
+        finally
+        {
+            if (!WinApi.CloseHandle(processHandle))
+            {
+                var errorCode = Marshal.GetLastWin32Error();
+                LogError($"CloseHandle failed for the process handle: {WinApi.FormatError(errorCode)}");
+            }
+        }
 
-        logLine(
+        if (readContent && committedRegions.Count == 0 && firstError is null)
+            LogError("No readable committed memory was captured.");
+
+        logEntries.Add(
             $"Found {committedRegions.Count} committed regions with a total size of " +
             $"{committedRegions.Select(region => (long)region.length).Sum()}.");
 
-        return (committedRegions.ToImmutableList(), logEntries.ToImmutableList());
+        return (committedRegions.ToImmutableList(), logEntries.ToImmutableList(), firstError);
     }
 
     static public IImmutableList<ulong> EnumeratePossibleAddressesForUIRootObjects(
@@ -441,7 +525,8 @@ public class EveOnline64
         public Func<ulong, object> GetDictEntryValueRepresentation;
     }
 
-    static readonly ImmutableDictionary<string, Func<ulong, LocalMemoryReadingTools, object>> specializedReadingFromPythonType =
+    static readonly ImmutableDictionary<string, Func<ulong, LocalMemoryReadingTools, object>>
+        specializedReadingFromPythonType =
         ImmutableDictionary<string, Func<ulong, LocalMemoryReadingTools, object>>.Empty
         .Add("str", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_str))
         .Add("unicode", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_unicode))
@@ -739,7 +824,9 @@ public class EveOnline64
                         if (!(objectMemory?.Length == 0x10))
                             return null;
 
-                        return getPythonTypeNameFromPythonTypeObjectAddress(BitConverter.ToUInt64(objectMemory.Value.Span[8..]));
+                        return
+                            getPythonTypeNameFromPythonTypeObjectAddress(
+                                BitConverter.ToUInt64(objectMemory.Value.Span[8..]));
                     });
         }
 
@@ -1045,7 +1132,9 @@ public class EveOnline64
 
             if (entry.value is UITreeNode.DictEntryValueGenericRepresentation entryValue &&
                 entryValue.pythonObjectTypeName is "NoneType")
+            {
                 continue;
+            }
 
             dictEntriesOfInterestDict[entry.key] = entry.value;
         }

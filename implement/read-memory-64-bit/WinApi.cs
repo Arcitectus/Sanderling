@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 namespace read_memory_64_bit;
@@ -6,17 +7,31 @@ namespace read_memory_64_bit;
 
 static public class WinApi
 {
-    [DllImport("kernel32.dll")]
+    internal const int ErrorInvalidParameter = 87;
+
+    internal const uint StillActive = 259;
+
+    internal static string FormatError(int errorCode) =>
+        errorCode == 0
+        ?
+        "Win32 error 0 (no extended error was reported)"
+        :
+        $"Win32 error {errorCode} (0x{errorCode:X}): {new Win32Exception(errorCode).Message}";
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     static public extern IntPtr OpenProcess(int dwDesiredAccess, bool bInheritHandle, int dwProcessId);
 
-    [DllImport("kernel32.dll")]
-    static public extern int VirtualQueryEx(
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static public extern nuint VirtualQueryEx(
         IntPtr hProcess,
         IntPtr lpAddress,
         out MEMORY_BASIC_INFORMATION64 lpBuffer,
-        uint dwLength);
+        nuint dwLength);
 
-    [DllImport("kernel32.dll")]
+    [DllImport("kernel32.dll", SetLastError = true)]
+    internal static extern bool GetExitCodeProcess(IntPtr hProcess, out uint lpExitCode);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     static public extern bool ReadProcessMemory(
         IntPtr hProcess,
         ulong lpBaseAddress,
@@ -33,10 +48,10 @@ static public class WinApi
     [DllImport("user32.dll")]
     static public extern IntPtr GetWindowRect(IntPtr hWnd, ref Rect rect);
 
-    [DllImport("user32.dll")]
-    static public extern IntPtr GetClientRect(IntPtr hWnd, ref Rect rect);
+    [DllImport("user32.dll", SetLastError = true)]
+    static public extern bool GetClientRect(IntPtr hWnd, ref Rect rect);
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     static public extern bool ClientToScreen(IntPtr hWnd, ref Point lpPoint);
 
