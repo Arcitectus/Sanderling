@@ -52,6 +52,8 @@ The tests feed byte-array memory regions into the same parser used for live read
 
 The UI-root search scans each region in bounded, overlapping chunks using one reusable buffer. The parser reads directly into scratch buffers and caches decoded type names for the duration of a single tree read.
 
+Parsed `UITreeNode` instances own their backing storage without copying it. The C# API exposes read-only attribute views, immutable child and key sequences (`IsDefault` means missing), and immutable JSON for `Bunch` values. The JSON format is unchanged. Equality and hashing are structural and computed only when requested: attributes are compared by key, children and other keys retain their order, and missing sequences differ from empty ones. Hash codes are for in-process use, not persistent IDs.
+
 ## Sources
 
 + Discussion of the approach to read the UI Tree from the EVE Online client process. (Artifacts for 32-bit back then):

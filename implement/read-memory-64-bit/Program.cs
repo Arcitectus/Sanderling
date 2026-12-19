@@ -601,37 +601,3 @@ public class PyObject
 
     public const int Offset_ob_type = 8;
 }
-
-public record UITreeNode(
-    ulong pythonObjectAddress,
-    string pythonObjectTypeName,
-    IReadOnlyDictionary<string, object> dictEntriesOfInterest,
-    string[] otherDictEntriesKeys,
-    IReadOnlyList<UITreeNode> children)
-{
-    public record DictEntryValueGenericRepresentation(
-        ulong address,
-        string pythonObjectTypeName);
-
-    public record DictEntry(
-        string key,
-        object value);
-
-    public record Bunch(
-        System.Text.Json.Nodes.JsonObject entriesOfInterest);
-
-    public IEnumerable<UITreeNode> EnumerateSelfAndDescendants() =>
-        new[] { this }
-        .Concat((children ?? []).SelectMany(child => child?.EnumerateSelfAndDescendants() ?? []));
-
-    public UITreeNode WithOtherDictEntriesRemoved()
-    {
-        return
-            new UITreeNode(
-                pythonObjectAddress: pythonObjectAddress,
-                pythonObjectTypeName: pythonObjectTypeName,
-                dictEntriesOfInterest: dictEntriesOfInterest,
-                otherDictEntriesKeys: null,
-                children: children?.Select(child => child?.WithOtherDictEntriesRemoved()).ToArray());
-    }
-}

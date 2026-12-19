@@ -514,7 +514,7 @@ public class EveOnline64
         if (dictionaryEntries is null)
             return "Failed to read dictionary entries.";
 
-        var entriesOfInterest = new System.Text.Json.Nodes.JsonObject();
+        Dictionary<string, object> entriesOfInterest = null;
 
         foreach (var entry in dictionaryEntries)
         {
@@ -523,16 +523,19 @@ public class EveOnline64
                 continue;
             }
 
-            entriesOfInterest.Add(
-                entry.Key,
-                System.Text.Json.JsonSerializer.SerializeToNode(
-                    reader.GetDictEntryValueRepresentation(entry.Value),
-                    SerializationOptions));
+            (entriesOfInterest ??= new()).Add(entry.Key, reader.GetDictEntryValueRepresentation(entry.Value));
         }
 
         return
+            entriesOfInterest is null
+            ?
+            UITreeNode.Bunch.Empty
+            :
             new UITreeNode.Bunch(
-                entriesOfInterest: entriesOfInterest);
+                entriesOfInterest:
+                System.Text.Json.JsonSerializer.SerializeToElement(
+                    entriesOfInterest,
+                    MemoryReadingSerialization.Options));
     }
 
     static object ReadingFromPythonType_Link(ulong address, TreeReader reader)
@@ -557,9 +560,10 @@ public class EveOnline64
 
         var dictEntries =
             reader.GetDictionaryEntriesWithStringKeys(firstDictReference)
-            ?.ToImmutableDictionary(
+            ?.ToDictionary(
                 keySelector: dictEntry => dictEntry.Key,
-                elementSelector: dictEntry => reader.GetDictEntryValueRepresentation(dictEntry.Value));
+                elementSelector: dictEntry => reader.GetDictEntryValueRepresentation(dictEntry.Value),
+                comparer: StringComparer.Ordinal);
 
         return
             new UITreeNode(
@@ -927,10 +931,26 @@ public class EveOnline64
         return BinaryPrimitives.ReadDoubleLittleEndian(header[0x10..]);
     }
 
-    static readonly System.Text.Json.JsonSerializerOptions SerializationOptions = MemoryReadingJsonSerializerOptions;
-
     static public string SerializeMemoryReadingNodeToJson(object obj) =>
-        System.Text.Json.JsonSerializer.Serialize(obj, SerializationOptions);
+        System.Text.Json.JsonSerializer.Serialize(obj, MemoryReadingSerialization.Options);
+
+    static class MemoryReadingSerialization
+    {
+        internal static readonly System.Text.Json.JsonSerializerOptions Options = CreateOptions();
+
+        static System.Text.Json.JsonSerializerOptions CreateOptions()
+        {
+            var options = MemoryReadingJsonSerializerOptions;
+
+            options.TypeInfoResolver =
+                new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
+                {
+                    Modifiers = { UITreeNode.UseOwnedStorageForJson }
+                };
+
+            return options;
+        }
+    }
 
     static public System.Text.Json.JsonSerializerOptions MemoryReadingJsonSerializerOptions =>
         new()
