@@ -2,14 +2,212 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace read_memory_64_bit.Tests;
 
 public class EveOnline64Tests
 {
+    [Fact]
+    public void ReadsOverviewSequenceFromRawMemoryAndReusesExactlyTheUnchangedNodes()
+    {
+        UITreeNode? previous = null;
+        var counts = new[] { 328, 328, 326, 333, 325 };
+
+        for (var index = 0; index < counts.Length; ++index)
+        {
+            var (expected, address, reader) = ReadOverviewFixture(index + 1);
+            var fresh = Read(address, reader);
+            var actual = Read(address, reader, previous);
+
+            Assert.Equal(counts[index], actual.EnumerateSelfAndDescendants().Count());
+            Assert.Equal(fresh, actual);
+            AssertOverviewJson(expected, actual);
+
+            if (previous is not null)
+            {
+                var previousNodes = previous.EnumerateSelfAndDescendants().ToDictionary(node => node.pythonObjectAddress);
+                var actualNodes = actual.EnumerateSelfAndDescendants().ToDictionary(node => node.pythonObjectAddress);
+                var freshNodes = fresh.EnumerateSelfAndDescendants().ToDictionary(node => node.pythonObjectAddress);
+                var reused = 0;
+                var rebuilt = 0;
+
+                foreach (var (nodeAddress, node) in actualNodes)
+                {
+                    if (!previousNodes.TryGetValue(nodeAddress, out var existing))
+                        continue;
+
+                    if (freshNodes[nodeAddress].Equals(existing))
+                    {
+                        Assert.Same(existing, node);
+                        ++reused;
+                    }
+                    else
+                    {
+                        Assert.NotSame(existing, node);
+                        ++rebuilt;
+                    }
+                }
+
+                Assert.True(reused > 100);
+                Assert.True(rebuilt > 0);
+            }
+
+            Assert.Same(actual, Read(address, reader, actual));
+            previous = actual;
+        }
+
+        static UITreeNode Read(ulong address, IMemoryReader reader, UITreeNode? existing = null) =>
+            Assert.IsType<UITreeNode>(EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99, existing));
+    }
+
+    [Fact]
+    public void ReuseReducesManagedAllocationsOnOverviewReads()
+    {
+        var (_, address, reader) = ReadOverviewFixture(1);
+        var (_, _, nextReader) = ReadOverviewFixture(2);
+        var previous = EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99);
+
+        var freshBytes = Measure(existing: null);
+        var reusedBytes = Measure(previous);
+
+        TestContext.Current.SendDiagnosticMessage($"Overview allocation per read: {freshBytes:N0} bytes fresh, {reusedBytes:N0} bytes with reuse.");
+        Assert.True(reusedBytes < freshBytes * 0.75,
+            $"Expected reuse to save at least 25% of allocations; fresh: {freshBytes}, reuse: {reusedBytes} bytes.");
+
+        long Measure(UITreeNode? existing)
+        {
+            for (var i = 0; i < 5; ++i)
+                GC.KeepAlive(EveOnline64.ReadUITreeFromAddress(address, nextReader, maxDepth: 99, existing));
+
+            var start = GC.GetAllocatedBytesForCurrentThread();
+
+            for (var i = 0; i < 10; ++i)
+                GC.KeepAlive(EveOnline64.ReadUITreeFromAddress(address, nextReader, maxDepth: 99, existing));
+
+            return (GC.GetAllocatedBytesForCurrentThread() - start) / 10;
+        }
+    }
+
+    static (JsonObject expected, ulong address, IMemoryReader reader) ReadOverviewFixture(int index)
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "TestData", "2026-12-19-overview", $"reading-{index:00}.json");
+        using var source = JsonDocument.Parse(File.ReadAllBytes(file));
+        var memory = new PythonMemory();
+        var types = new Dictionary<string, ulong>();
+        var keys = new Dictionary<string, ulong>();
+        var rootAddress = EncodeNode(source.RootElement);
+        return (JsonNode.Parse(source.RootElement.GetRawText())!.AsObject(), rootAddress, memory.Reader());
+
+        ulong Type(string name)
+        {
+            if (!types.TryGetValue(name, out var address))
+                types[name] = address = memory.Type(name);
+
+            return address;
+        }
+
+        ulong Key(string name)
+        {
+            if (!keys.TryGetValue(name, out var address))
+                keys[name] = address = memory.String(Type("str"), name);
+
+            return address;
+        }
+
+        ulong EncodeNode(JsonElement node)
+        {
+            var address = ulong.Parse(node.GetProperty("pythonObjectAddress").GetString()!, CultureInfo.InvariantCulture);
+            var properties = new List<(ulong, ulong)>();
+
+            foreach (var item in node.GetProperty("dictEntriesOfInterest").EnumerateObject())
+                properties.Add((Key(item.Name), EncodeValue(item)));
+
+            var children = node.GetProperty("children");
+
+            if (children.ValueKind == JsonValueKind.Array)
+            {
+                var childrenAddresses = children.EnumerateArray().Select(EncodeNode).ToArray();
+                var items = memory.Words(childrenAddresses.Length * 8, childrenAddresses);
+                var list = memory.Words(0x20, 1, Type("list"), (ulong)childrenAddresses.Length, items);
+                var wrapper = new byte[0x18];
+                WriteWords(wrapper, 1, Type("PyChildrenList"), memory.Dict((Key("_childrenObjects"), list)));
+                memory.AddAt(OverviewWrapperAddress(address), wrapper);
+                properties.Add((Key("children"), OverviewWrapperAddress(address)));
+            }
+
+            var header = new byte[0x30];
+            WriteWords(header, 1, Type(node.GetProperty("pythonObjectTypeName").GetString()!), memory.Dict([.. properties]));
+            memory.AddAt(address, header);
+            return address;
+        }
+
+        ulong EncodeValue(JsonProperty property)
+        {
+            var value = property.Value;
+
+            if (value.ValueKind == JsonValueKind.String)
+            {
+                var text = value.GetString()!;
+                Assert.All(text, character => Assert.True(char.IsAscii(character)));
+                return memory.String(Type("str"), text);
+            }
+
+            if (value.ValueKind == JsonValueKind.Number)
+                return value.TryGetInt32(out var number)
+                    ? memory.Words(0x18, 1, Type("int"), unchecked((ulong)number))
+                    : EncodeFloat(value.GetDouble());
+
+            if (value.ValueKind == JsonValueKind.Object && property.Name == "_color")
+            {
+                var channels = new[] { ("aPercent", "_a"), ("rPercent", "_r"), ("gPercent", "_g"), ("bPercent", "_b") };
+                var entries = channels.Select(channel =>
+                    (Key(channel.Item2), EncodeFloat((value.GetProperty(channel.Item1).GetInt32() + 0.25) / 100)));
+                return memory.Words(0x18, 1, Type("PyColor"), memory.Dict([.. entries]));
+            }
+
+            throw new InvalidDataException($"Unsupported fixture property '{property.Name}': {value.ValueKind}.");
+        }
+
+        ulong EncodeFloat(double value) => memory.Words(0x20, 1, Type("float"), BitConverter.DoubleToUInt64Bits(value));
+    }
+
+    static ulong OverviewWrapperAddress(ulong nodeAddress) => 0x80_0000_0000 + nodeAddress * 0x20;
+
+    static void AssertOverviewJson(JsonObject expected, UITreeNode actual)
+    {
+        // The sanitized export omits the raw list pointer and unrelated dictionary keys.
+        // Add the deterministic metadata from the synthetic bytes for a full JSON comparison.
+        AddMemoryMetadata(expected);
+        using var expectedJson = JsonDocument.Parse(expected.ToJsonString());
+        using var actualJson = JsonDocument.Parse(EveOnline64.SerializeMemoryReadingNodeToJson(actual));
+        Assert.True(JsonElement.DeepEquals(expectedJson.RootElement, actualJson.RootElement));
+
+        static void AddMemoryMetadata(JsonObject node)
+        {
+            node["otherDictEntriesKeys"] = new JsonArray();
+
+            if (node["children"] is not JsonArray children)
+                return;
+
+            var address = ulong.Parse(node["pythonObjectAddress"]!.GetValue<string>(), CultureInfo.InvariantCulture);
+            node["dictEntriesOfInterest"]!["children"] = new JsonObject
+            {
+                ["address"] = OverviewWrapperAddress(address).ToString(CultureInfo.InvariantCulture),
+                ["pythonObjectTypeName"] = "PyChildrenList"
+            };
+
+            foreach (var child in children)
+                AddMemoryMetadata(child!.AsObject());
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -77,6 +275,7 @@ public class EveOnline64Tests
             });
 
         Assert.Equal(1, reader.ReadCount(labelType));
+        Assert.Same(tree, EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 99, tree));
         Assert.True(EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 0).children.IsDefault);
 
         Assert.IsNotAssignableFrom<IDictionary<string, object>>(tree.dictEntriesOfInterest);
@@ -118,7 +317,8 @@ public class EveOnline64Tests
         var root = memory.Words(0x30, 1, rootType, dict);
 
         var reader = new LegacyReader(memory.Reader());
-        UITreeNode Read() => EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 1);
+        UITreeNode Read(UITreeNode? existing = null) =>
+            EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 1, existing);
 
         var tree = Read();
         var sameTree = Read();
@@ -132,10 +332,15 @@ public class EveOnline64Tests
         var sameBunch = Assert.IsType<UITreeNode.Bunch>(sameTree.dictEntriesOfInterest["_sr"]);
         Assert.Equal(originalBunch, sameBunch);
         Assert.Equal(originalBunch.GetHashCode(), sameBunch.GetHashCode());
+        Assert.Same(tree, Read(tree));
 
         BinaryPrimitives.WriteUInt64LittleEndian(numberBytes.AsSpan(0x10), 0x1_0000_0002);
-        var changed = Read();
+        var changed = Read(tree);
+        Assert.Equal(Read(), changed);
+        Assert.NotSame(tree, changed);
         Assert.NotEqual(originalBunch, Assert.IsType<UITreeNode.Bunch>(changed.dictEntriesOfInterest["_sr"]));
+        Assert.NotSame(tree.dictEntriesOfInterest["_setText"], changed.dictEntriesOfInterest["_setText"]);
+        Assert.Same(tree.dictEntriesOfInterest["_color"], changed.dictEntriesOfInterest["_color"]);
         Assert.NotEqual(tree, changed);
         Assert.Equal(hash, tree.GetHashCode());
 
@@ -181,7 +386,8 @@ public class EveOnline64Tests
         WriteWords(rootHeader, 1, nodeType, firstDict);
         var root = memory.Add(rootHeader);
         var reader = memory.Reader();
-        UITreeNode Read(int depth = 1) => EveOnline64.ReadUITreeFromAddress(root, reader, depth);
+        UITreeNode Read(int depth = 1, UITreeNode? existing = null) =>
+            EveOnline64.ReadUITreeFromAddress(root, reader, depth, existing);
 
         var original = Read();
         BinaryPrimitives.WriteUInt64LittleEndian(rootHeader.AsSpan(0x10), reorderedDict);
@@ -191,20 +397,191 @@ public class EveOnline64Tests
         Assert.Equal(original.GetHashCode(), reordered.GetHashCode());
         Assert.True(original.ContentEquals(
             root, reordered.pythonObjectTypeName, reordered.dictEntriesOfInterest, reordered.otherDictEntriesKeys, reordered.children));
+        Assert.Same(original, Read(existing: original));
 
         BinaryPrimitives.WriteUInt64LittleEndian(rootHeader.AsSpan(0x10), reorderedKeys);
-        Assert.NotEqual(original, Read());
+        var changedKeys = Read(existing: original);
+        Assert.NotSame(original, changedKeys);
+        Assert.Equal(new[] { "secondOtherKey", "firstOtherKey" }, changedKeys.otherDictEntriesKeys);
+        Assert.True(original.children == changedKeys.children);
         BinaryPrimitives.WriteUInt64LittleEndian(rootHeader.AsSpan(0x10), reorderedDict);
 
         WriteWords(items, secondChild, firstChild);
-        Assert.NotEqual(original, Read());
+        var moved = Read(existing: original);
+        Assert.NotSame(original, moved);
+        Assert.Same(original.children[1], moved.children[0]);
+        Assert.Same(original.children[0], moved.children[1]);
 
         BinaryPrimitives.WriteUInt64LittleEndian(listHeader.AsSpan(0x10), 0);
-        var empty = Read();
+        var empty = Read(existing: original);
+        Assert.NotSame(original, empty);
         Assert.Empty(empty.children);
-        Assert.NotEqual(empty, Read(depth: 0));
+        Assert.Same(empty, Read(existing: empty));
+        var truncatedByDepth = Read(depth: 0, existing: empty);
+        Assert.NotSame(empty, truncatedByDepth);
+        Assert.True(truncatedByDepth.children.IsDefault);
+        Assert.NotEqual(empty, truncatedByDepth);
+        Assert.Same(truncatedByDepth, Read(depth: 0, existing: truncatedByDepth));
+        Assert.Empty(Read(existing: truncatedByDepth).children);
         using var emptyJson = JsonDocument.Parse(EveOnline64.SerializeMemoryReadingNodeToJson(empty));
         Assert.Equal(0, emptyJson.RootElement.GetProperty("children").GetArrayLength());
+    }
+
+    [Fact]
+    public void ReusesAcrossParentsAndWhenTheCallerSuppliesAnOlderAncestor()
+    {
+        var memory = new PythonMemory();
+        var parentType = memory.Type("Container");
+        var leafType = memory.Type("Label");
+        var strType = memory.Type("str");
+        var childKey = memory.String(strType, "children");
+        var childObjects = memory.String(strType, "_childrenObjects");
+        var listType = memory.Type("list");
+        var wrapperType = memory.Type("PyChildrenList");
+        var leaf = memory.Words(0x30, 1, leafType, memory.Dict());
+        var sibling = memory.Words(0x30, 1, leafType, memory.Dict());
+        var (left, leftList, _) = MakeParent(leaf);
+        var (right, rightList, rightItems) = MakeParent(sibling, leaf);
+        WriteWords(rightList, 1, listType, 1);
+        var (root, _, _) = MakeParent(left, right);
+        var reader = memory.Reader();
+        var before = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 3);
+
+        Assert.Same(before.children[0], EveOnline64.ReadUITreeFromAddress(left, reader, maxDepth: 2, before));
+        Assert.Same(before.children[0].children[0], EveOnline64.ReadUITreeFromAddress(leaf, reader, maxDepth: 1, before));
+        Assert.Null(EveOnline64.ReadUITreeFromAddress(ulong.MaxValue, reader, maxDepth: 3, before));
+
+        WriteWords(leftList, 1, listType, 0);
+        WriteWords(rightList, 1, listType, 2);
+        var after = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 3, before);
+        Assert.NotSame(before, after);
+        Assert.NotSame(before.children[0], after.children[0]);
+        Assert.NotSame(before.children[1], after.children[1]);
+        Assert.Empty(after.children[0].children);
+        Assert.Same(before.children[1].children[0], after.children[1].children[0]);
+        Assert.Same(before.children[0].children[0], after.children[1].children[1]);
+
+        WriteWords(rightItems, sibling, ulong.MaxValue);
+        var missing = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 3, after);
+        Assert.NotSame(after.children[1], missing.children[1]);
+        Assert.Same(after.children[0], missing.children[0]);
+        Assert.Same(after.children[1].children[0], Assert.Single(missing.children[1].children));
+
+        WriteWords(rightList, 1, listType, 3);
+        var unreadableList = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 3, after);
+        Assert.NotSame(after.children[1], unreadableList.children[1]);
+        Assert.True(unreadableList.children[1].children.IsDefault);
+
+        (ulong address, byte[] listHeader, byte[] items) MakeParent(params ulong[] children)
+        {
+            var items = new byte[children.Length * 8];
+            WriteWords(items, children);
+            var listHeader = new byte[0x20];
+            WriteWords(listHeader, 1, listType, (ulong)children.Length, memory.Add(items));
+            var wrapper = memory.Words(0x18, 1, wrapperType, memory.Dict((childObjects, memory.Add(listHeader))));
+            return (memory.Words(0x30, 1, parentType, memory.Dict((childKey, wrapper))), listHeader, items);
+        }
+    }
+
+    [Fact]
+    public void RejectsStaleInstancesWhenAnAddressIsReusedOrBecomesUnreadable()
+    {
+        var memory = new PythonMemory();
+        var rootType = memory.Type("UIRoot");
+        var newType = memory.Type("Container");
+        var strType = memory.Type("str");
+        var boolType = memory.Type("bool");
+        var floatType = memory.Type("float");
+        var visible = new byte[0x18];
+        WriteWords(visible, 1, boolType, 1);
+        var opacity = new byte[0x20];
+        WriteWords(opacity, 1, floatType, BitConverter.DoubleToUInt64Bits(0.0));
+        var dict = memory.Dict(
+            (memory.String(strType, "_display"), memory.Add(visible)),
+            (memory.String(strType, "_opacity"), memory.Add(opacity)));
+        var header = new byte[0x30];
+        WriteWords(header, 1, rootType, dict);
+        var address = memory.Add(header);
+        var unrelatedAddress = memory.Words(0x30, 1, rootType, dict);
+        var reader = memory.Reader();
+        var before = Read();
+
+        var unrelated = EveOnline64.ReadUITreeFromAddress(unrelatedAddress, reader, maxDepth: 0, before);
+        Assert.NotSame(before, unrelated);
+        Assert.Equal(unrelatedAddress, unrelated.pythonObjectAddress);
+
+        BinaryPrimitives.WriteUInt64LittleEndian(opacity.AsSpan(0x10), BitConverter.DoubleToUInt64Bits(-0.0));
+        var changedFloat = Read(before);
+        Assert.NotSame(before, changedFloat);
+        Assert.Equal(long.MinValue, BitConverter.DoubleToInt64Bits(Assert.IsType<double>(changedFloat.dictEntriesOfInterest["_opacity"])));
+        Assert.Same(before.dictEntriesOfInterest["_display"], changedFloat.dictEntriesOfInterest["_display"]);
+
+        WriteWords(header, 1, newType, dict);
+        var changedType = Read(changedFloat);
+        Assert.NotSame(changedFloat, changedType);
+        Assert.Equal("Container", changedType.pythonObjectTypeName);
+        Assert.Same(changedType, Read(changedType));
+
+        WriteWords(visible, 1, boolType, 0);
+        Assert.Null(Read(changedType));
+
+        WriteWords(header, 1, newType, ulong.MaxValue);
+        Assert.Null(Read(changedType));
+
+        WriteWords(header, 1, ulong.MaxValue, dict);
+        Assert.Null(Read(changedType));
+
+        UITreeNode Read(UITreeNode? existing = null) =>
+            EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 0, existing);
+    }
+
+    [Fact]
+    public void RebuildsWhenAnAttributeDisappearsEvenIfAnotherSlotDuplicatesAnExistingKey()
+    {
+        var memory = new PythonMemory();
+        var type = memory.Type("Container");
+        var str = memory.Type("str");
+        var integer = memory.Type("int");
+        var heightKey = memory.String(str, "_height");
+        var widthKey = memory.String(str, "_width");
+        var value = memory.Words(0x18, 1, integer, 25);
+        var originalDict = memory.Dict((heightKey, value), (widthKey, value));
+        var changedDict = memory.Dict((heightKey, value), (heightKey, value));
+        var header = new byte[0x30];
+        WriteWords(header, 1, type, originalDict);
+        var address = memory.Add(header);
+        var reader = memory.Reader();
+        var original = EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 0);
+
+        WriteWords(header, 1, type, changedDict);
+        var changed = EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 0, original);
+
+        Assert.NotSame(original, changed);
+        Assert.Single(changed.dictEntriesOfInterest);
+        Assert.Same(original.dictEntriesOfInterest["_height"], changed.dictEntriesOfInterest["_height"]);
+        Assert.False(changed.dictEntriesOfInterest.ContainsKey("_width"));
+    }
+
+    [Fact]
+    public void DoesNotReuseBunchWhenNestedSignedZeroChanges()
+    {
+        var memory = new PythonMemory();
+        var str = memory.Type("str");
+        var floatType = memory.Type("float");
+        var number = new byte[0x20];
+        WriteWords(number, 1, floatType, BitConverter.DoubleToUInt64Bits(0.0));
+        var bunch = memory.DictWithType(memory.Type("Bunch"), (memory.String(str, "_opacity"), memory.Add(number)));
+        var root = memory.Words(0x30, 1, memory.Type("UIRoot"), memory.Dict((memory.String(str, "_sr"), bunch)));
+        var reader = memory.Reader();
+        var before = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 0);
+
+        WriteWords(number, 1, floatType, BitConverter.DoubleToUInt64Bits(-0.0));
+        var after = EveOnline64.ReadUITreeFromAddress(root, reader, maxDepth: 0, before);
+        var newBunch = Assert.IsType<UITreeNode.Bunch>(after.dictEntriesOfInterest["_sr"]);
+
+        Assert.NotSame(before, after);
+        Assert.NotSame(before.dictEntriesOfInterest["_sr"], newBunch);
+        Assert.Equal("-0", newBunch.entriesOfInterest.GetProperty("_opacity").GetRawText());
     }
 
     [Theory]
@@ -314,9 +691,12 @@ public class EveOnline64Tests
         {
             var address = nextAddress;
             nextAddress += 0x1000;
-            regions.Add(new SampleMemoryRegion(address, (ulong)bytes.Length, bytes));
+            AddAt(address, bytes);
             return address;
         }
+
+        public void AddAt(ulong address, byte[] bytes) =>
+            regions.Add(new SampleMemoryRegion(address, (ulong)bytes.Length, bytes));
 
         public ulong Words(int size, params ulong[] words)
         {

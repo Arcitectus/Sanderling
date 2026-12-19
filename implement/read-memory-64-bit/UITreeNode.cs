@@ -68,9 +68,57 @@ public sealed record UITreeNode
 
         public bool Equals(Bunch other) =>
             ReferenceEquals(this, other) ||
-            (other is not null && JsonElement.DeepEquals(entriesOfInterest, other.entriesOfInterest));
+            (other is not null && EntriesEqual(entriesOfInterest, other.entriesOfInterest));
 
         public override int GetHashCode() => JsonHashCode(entriesOfInterest);
+
+        internal static bool EntriesEqual(JsonElement left, JsonElement right)
+        {
+            if (left.ValueKind != right.ValueKind)
+                return false;
+
+            switch (left.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    if (left.GetPropertyCount() != right.GetPropertyCount())
+                        return false;
+
+                    foreach (var property in left.EnumerateObject())
+                    {
+                        if (!right.TryGetProperty(property.Name, out var value) || !EntriesEqual(property.Value, value))
+                            return false;
+                    }
+
+                    return true;
+
+                case JsonValueKind.Array:
+                    if (left.GetArrayLength() != right.GetArrayLength())
+                        return false;
+
+                    var rightItems = right.EnumerateArray();
+
+                    foreach (var item in left.EnumerateArray())
+                    {
+                        rightItems.MoveNext();
+
+                        if (!EntriesEqual(item, rightItems.Current))
+                            return false;
+                    }
+
+                    return true;
+
+                case JsonValueKind.Number:
+
+                    // JSON equality ignores the sign of zero, but our serializer preserves it.
+                    return
+                        BitConverter.DoubleToInt64Bits(left.GetDouble()) ==
+                        BitConverter.DoubleToInt64Bits(right.GetDouble()) &&
+                        JsonElement.DeepEquals(left, right);
+
+                default:
+                    return JsonElement.DeepEquals(left, right);
+            }
+        }
 
         static int JsonHashCode(JsonElement element)
         {
@@ -110,7 +158,7 @@ public sealed record UITreeNode
                 case JsonValueKind.Number:
 
                     // JSON numbers can compare equal despite different spellings (for example 1 and 1.0).
-                    hash.Add(element.GetDouble());
+                    hash.Add(BitConverter.DoubleToInt64Bits(element.GetDouble()));
                     break;
             }
 
@@ -224,12 +272,13 @@ public sealed record UITreeNode
             return HashCode.Combine(storage.Count, entryHashes);
         }
 
-        static bool EntryValuesEqual(object left, object right) =>
-            left is double a && right is double b
+        internal static bool EntryValuesEqual(object left, object right) =>
+            ReferenceEquals(left, right) ||
+            (left is double a && right is double b
             ?
             BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(b)
             :
-            object.Equals(left, right);
+            object.Equals(left, right));
 
         static int EntryValueHashCode(object value) =>
             value is double number

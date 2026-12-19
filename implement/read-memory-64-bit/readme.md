@@ -54,6 +54,8 @@ The UI-root search scans each region in bounded, overlapping chunks using one re
 
 Parsed `UITreeNode` instances own their backing storage without copying it. The C# API exposes read-only attribute views, immutable child and key sequences (`IsDefault` means missing), and immutable JSON for `Bunch` values. The JSON format is unchanged. Equality and hashing are structural and computed only when requested: attributes are compared by key, children and other keys retain their order, and missing sequences differ from empty ones. Hash codes are for in-process use, not persistent IDs.
 
+Call `EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth, existingTree)` to offer a previously parsed tree for reuse. The reader still reads current memory: a node is reused only when its address, type, attributes, and ordered children match. If a node changes, its unchanged descendants and attribute storage can still be shared. The parser does not cache trees between calls. Use the unprojected tree returned by the parser, not the result of `WithOtherDictEntriesRemoved()`, to get the most reuse.
+
 ## Sources
 
 + Discussion of the approach to read the UI Tree from the EVE Online client process. (Artifacts for 32-bit back then):

@@ -418,7 +418,7 @@ public class EveOnline64
             "numJumps"
             );
 
-    static object ReadingFromPythonType_unicode(ulong address, IMemoryReader memoryReader)
+    static object ReadingFromPythonType_unicode(ulong address, IMemoryReader memoryReader, string existing)
     {
         Span<byte> header = stackalloc byte[0x20];
 
@@ -435,10 +435,13 @@ public class EveOnline64
                 memoryReader,
                 BinaryPrimitives.ReadUInt64LittleEndian(header[0x18..]),
                 (int)unicode_string_length * 2,
-                System.Text.Encoding.Unicode);
+                System.Text.Encoding.Unicode,
+                existing);
     }
 
-    static object ReadingFromPythonType_int(ulong address, IMemoryReader memoryReader)
+    sealed record LargeInteger(long @int, int int_low32);
+
+    static object ReadingFromPythonType_int(ulong address, IMemoryReader memoryReader, object existing)
     {
         Span<byte> header = stackalloc byte[0x18];
 
@@ -450,27 +453,25 @@ public class EveOnline64
         var asInt32 = (int)value;
 
         if (asInt32 == value)
-            return asInt32;
+            return existing is int previous && previous == asInt32 ? existing : asInt32;
 
-        return
-            new
-            {
-                @int = value,
-                int_low32 = asInt32,
-            };
+        return existing is LargeInteger large && large.@int == value ? large : new LargeInteger(value, asInt32);
     }
 
-    static object ReadingFromPythonType_bool(ulong address, IMemoryReader memoryReader)
+    static object ReadingFromPythonType_bool(ulong address, IMemoryReader memoryReader, object existing)
     {
         Span<byte> header = stackalloc byte[0x18];
 
         if (memoryReader.ReadBytes(address, header) != header.Length)
             return "Failed to read python object memory.";
 
-        return BinaryPrimitives.ReadInt64LittleEndian(header[0x10..]) != 0;
+        var value = BinaryPrimitives.ReadInt64LittleEndian(header[0x10..]) != 0;
+        return existing is bool previous && previous == value ? existing : value;
     }
 
-    static object ReadingFromPythonType_PyColor(ulong address, TreeReader reader)
+    sealed record ColorPercent(int? aPercent, int? rPercent, int? gPercent, int? bPercent);
+
+    static object ReadingFromPythonType_PyColor(ulong address, TreeReader reader, ColorPercent existing)
     {
         Span<byte> header = stackalloc byte[0x18];
 
@@ -497,17 +498,21 @@ public class EveOnline64
             return (int)(valueAsFloat.Value * 100);
         }
 
+        var a = readValuePercentFromDictEntryKey("_a");
+        var r = readValuePercentFromDictEntryKey("_r");
+        var g = readValuePercentFromDictEntryKey("_g");
+        var b = readValuePercentFromDictEntryKey("_b");
+
         return
-            new
-            {
-                aPercent = readValuePercentFromDictEntryKey("_a"),
-                rPercent = readValuePercentFromDictEntryKey("_r"),
-                gPercent = readValuePercentFromDictEntryKey("_g"),
-                bPercent = readValuePercentFromDictEntryKey("_b"),
-            };
+            existing is not null && existing.aPercent == a && existing.rPercent == r &&
+            existing.gPercent == g && existing.bPercent == b
+            ?
+            existing
+            :
+            new ColorPercent(a, r, g, b);
     }
 
-    static object ReadingFromPythonType_Bunch(ulong address, TreeReader reader)
+    static object ReadingFromPythonType_Bunch(ulong address, TreeReader reader, UITreeNode.Bunch existing)
     {
         var dictionaryEntries = reader.GetDictionaryEntriesWithStringKeys(address);
 
@@ -526,19 +531,21 @@ public class EveOnline64
             (entriesOfInterest ??= new()).Add(entry.Key, reader.GetDictEntryValueRepresentation(entry.Value));
         }
 
+        if (entriesOfInterest is null)
+            return UITreeNode.Bunch.Empty;
+
+        var element =
+            System.Text.Json.JsonSerializer.SerializeToElement(entriesOfInterest, MemoryReadingSerialization.Options);
+
         return
-            entriesOfInterest is null
+            existing is not null && UITreeNode.Bunch.EntriesEqual(existing.entriesOfInterest, element)
             ?
-            UITreeNode.Bunch.Empty
+            existing
             :
-            new UITreeNode.Bunch(
-                entriesOfInterest:
-                System.Text.Json.JsonSerializer.SerializeToElement(
-                    entriesOfInterest,
-                    MemoryReadingSerialization.Options));
+            new UITreeNode.Bunch(element);
     }
 
-    static object ReadingFromPythonType_Link(ulong address, TreeReader reader)
+    static object ReadingFromPythonType_Link(ulong address, TreeReader reader, UITreeNode existing)
     {
         Span<byte> link = stackalloc byte[0x40];
         var bytesRead = reader.MemoryReader.ReadBytes(address, link);
@@ -558,27 +565,49 @@ public class EveOnline64
         if (firstDictReference is 0)
             return null;
 
-        var dictEntries =
-            reader.GetDictionaryEntriesWithStringKeys(firstDictReference)
-            ?.ToDictionary(
-                keySelector: dictEntry => dictEntry.Key,
-                elementSelector: dictEntry => reader.GetDictEntryValueRepresentation(dictEntry.Value),
-                comparer: StringComparer.Ordinal);
+        if (existing?.pythonObjectAddress != address || existing.pythonObjectTypeName is not "Link")
+            existing = null;
+
+        var dictionaryEntries = reader.GetDictionaryEntriesWithStringKeys(firstDictReference);
+        Dictionary<string, object> values = null;
+
+        if (dictionaryEntries is not null)
+        {
+            values = new Dictionary<string, object>(dictionaryEntries.Count, StringComparer.Ordinal);
+
+            foreach (var (key, valueAddress) in dictionaryEntries)
+            {
+                object previousValue = null;
+
+                if (existing is not null)
+                    existing.dictEntriesOfInterest.TryGetValue(key, out previousValue);
+
+                values.Add(key, reader.GetDictEntryValueRepresentation(valueAddress, previousValue));
+            }
+        }
 
         return
-            new UITreeNode(
-                pythonObjectAddress: address,
-                pythonObjectTypeName: "Link",
-                dictEntriesOfInterest: dictEntries,
-                otherDictEntriesKeys: null,
-                children: null);
+            existing is not null &&
+            existing.ContentEquals(address, "Link", new UITreeNode.Entries(values), default, default)
+            ?
+            existing
+            :
+            new UITreeNode(address, "Link", values, otherDictEntriesKeys: null, children: null);
     }
 
 
     static public UITreeNode ReadUITreeFromAddress(ulong nodeAddress, IMemoryReader memoryReader, int maxDepth) =>
-        new TreeReader(memoryReader).ReadNode(nodeAddress, maxDepth);
+        ReadUITreeFromAddress(nodeAddress, memoryReader, maxDepth, existingTree: null);
 
-    sealed class TreeReader(IMemoryReader memoryReader)
+    /// <summary>Reads current memory, reusing equal nodes from <paramref name="existingTree"/> when supplied.</summary>
+    static public UITreeNode ReadUITreeFromAddress(
+        ulong nodeAddress,
+        IMemoryReader memoryReader,
+        int maxDepth,
+        UITreeNode existingTree) =>
+        new TreeReader(memoryReader, existingTree).ReadNode(nodeAddress, maxDepth, existingTree);
+
+    sealed class TreeReader(IMemoryReader memoryReader, UITreeNode existingTree)
     {
         readonly Dictionary<ulong, string> typeNamesByTypeAddress = [];
 
@@ -587,6 +616,12 @@ public class EveOnline64
         readonly Dictionary<ulong, string> keyStrings = [];
 
         readonly Dictionary<ulong, object> values = [];
+
+        Dictionary<ulong, UITreeNode> existingNodesByAddress;
+
+        Dictionary<string, object> scratchEntries;
+
+        List<string> scratchOtherKeys;
 
         public IMemoryReader MemoryReader => memoryReader;
 
@@ -637,22 +672,34 @@ public class EveOnline64
             return key;
         }
 
-        List<(ulong key, ulong value)> ReadDictionaryEntries(ulong address)
+        bool TryReadDictionaryTableInfo(ulong address, out ulong tableAddress, out int tableSize)
         {
             // CPython 2 dictobject.h: ma_mask is the slot count minus one; each slot is (hash, key, value).
             Span<byte> header = stackalloc byte[0x30];
 
+            tableAddress = 0;
+            tableSize = 0;
+
             if (memoryReader.ReadBytes(address, header) != header.Length)
-                return null;
+                return false;
 
             var mask = BinaryPrimitives.ReadUInt64LittleEndian(header[0x20..]);
 
             if (mask >= 10_000)
+                return false;
+
+            tableAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x28..]);
+            tableSize = ((int)mask + 1) * DictionarySlotSize;
+            return true;
+        }
+
+        const int DictionarySlotSize = 3 * sizeof(ulong);
+
+        List<(ulong key, ulong value)> ReadDictionaryEntries(ulong address)
+        {
+            if (!TryReadDictionaryTableInfo(address, out var tableAddress, out var tableSize))
                 return null;
 
-            var tableAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x28..]);
-            const int slotSize = 3 * sizeof(ulong);
-            var tableSize = ((int)mask + 1) * slotSize;
             byte[] rented = null;
 
             Span<byte> table =
@@ -669,7 +716,7 @@ public class EveOnline64
 
                 var entries = new List<(ulong key, ulong value)>();
 
-                for (var offset = 0; offset < tableSize; offset += slotSize)
+                for (var offset = 0; offset < tableSize; offset += DictionarySlotSize)
                 {
                     var key = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 8)..]);
                     var value = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 16)..]);
@@ -702,26 +749,31 @@ public class EveOnline64
             return result.ToImmutable();
         }
 
-        public object GetDictEntryValueRepresentation(ulong address)
+        public object GetDictEntryValueRepresentation(ulong address, object existing = null)
         {
             if (values.TryGetValue(address, out var value))
-                return value;
+                return existing is not null && UITreeNode.Entries.EntryValuesEqual(value, existing) ? existing : value;
 
             var typeName = GetPythonTypeNameFromPythonObjectAddress(address);
 
             value =
                 typeName switch
                 {
-                    "str" => ReadPythonStringValue(address, memoryReader, 0x1000),
-                    "unicode" => ReadingFromPythonType_unicode(address, memoryReader),
-                    "int" => ReadingFromPythonType_int(address, memoryReader),
-                    "bool" => ReadingFromPythonType_bool(address, memoryReader),
-                    "float" => ReadPythonFloatObjectValue(address, memoryReader),
-                    "PyColor" => ReadingFromPythonType_PyColor(address, this),
-                    "Bunch" => ReadingFromPythonType_Bunch(address, this),
-                    "Link" => ReadingFromPythonType_Link(address, this),
+                    "str" => ReadPythonStringValue(address, memoryReader, 0x1000, existing as string),
+                    "unicode" => ReadingFromPythonType_unicode(address, memoryReader, existing as string),
+                    "int" => ReadingFromPythonType_int(address, memoryReader, existing),
+                    "bool" => ReadingFromPythonType_bool(address, memoryReader, existing),
+                    "float" => ReadFloat(address, existing),
+                    "PyColor" => ReadingFromPythonType_PyColor(address, this, existing as ColorPercent),
+                    "Bunch" => ReadingFromPythonType_Bunch(address, this, existing as UITreeNode.Bunch),
+                    "Link" => ReadingFromPythonType_Link(address, this, existing as UITreeNode),
 
                     _ =>
+                    existing is UITreeNode.DictEntryValueGenericRepresentation prior &&
+                    prior.address == address && prior.pythonObjectTypeName == typeName
+                    ?
+                    prior
+                    :
                     new UITreeNode.DictEntryValueGenericRepresentation(address, typeName)
                 };
 
@@ -729,7 +781,48 @@ public class EveOnline64
             return value;
         }
 
-        public UITreeNode ReadNode(ulong nodeAddress, int maxDepth)
+        object ReadFloat(ulong address, object existing)
+        {
+            var value = ReadPythonFloatObjectValue(address, memoryReader);
+
+            return
+                value is double number && existing is double previous &&
+                BitConverter.DoubleToInt64Bits(number) == BitConverter.DoubleToInt64Bits(previous)
+                ?
+                existing
+                :
+                value;
+        }
+
+        UITreeNode FindExisting(ulong address)
+        {
+            if (existingTree is null)
+                return null;
+
+            if (existingNodesByAddress is null)
+            {
+                // Build an index only after a positional match fails.
+                existingNodesByAddress = [];
+                IndexExisting(existingTree, existingNodesByAddress);
+            }
+
+            return existingNodesByAddress.GetValueOrDefault(address);
+
+            static void IndexExisting(UITreeNode node, Dictionary<ulong, UITreeNode> index)
+            {
+                // Multiple projections of an address can occur at different depths.
+                if (!index.TryGetValue(node.pythonObjectAddress, out var prior) ||
+                    node.children.AsSpan().Length > prior.children.AsSpan().Length)
+                {
+                    index[node.pythonObjectAddress] = node;
+                }
+
+                foreach (var child in node.children.AsSpan())
+                    IndexExisting(child, index);
+            }
+        }
+
+        public UITreeNode ReadNode(ulong nodeAddress, int maxDepth, UITreeNode existing)
         {
             Span<byte> header = stackalloc byte[0x30];
 
@@ -741,49 +834,145 @@ public class EveOnline64
             if (string.IsNullOrEmpty(typeName))
                 return null;
 
-            var entries = ReadDictionaryEntries(BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]));
-
-            if (entries is null)
-                return null;
-
-            var entriesOfInterest = new Dictionary<string, object>();
-            List<string> otherKeys = null;
-            ulong childrenAddress = 0;
-
-            foreach (var (key, value) in entries)
+            if (!TryReadDictionaryTableInfo(
+                BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]),
+                out var tableAddress,
+                out var tableSize))
             {
-                if (GetPythonTypeNameFromPythonObjectAddress(key) is not "str")
-                    continue;
-
-                var keyString = ReadKeyString(key);
-
-                if (!DictEntriesOfInterestKeys.Contains(keyString))
-                {
-                    (otherKeys ??= []).Add(keyString);
-                    continue;
-                }
-
-                var representation = GetDictEntryValueRepresentation(value);
-
-                if (representation is UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
-                    continue;
-
-                if (keyString is "children")
-                    childrenAddress = value;
-
-                entriesOfInterest[keyString] = representation;
+                return null;
             }
 
-            if (entriesOfInterest.TryGetValue("_display", out var display) && display is false)
-                return null;
+            if (existingTree is not null && existing?.pythonObjectAddress != nodeAddress)
+                existing = FindExisting(nodeAddress);
 
-            return
-                new UITreeNode(
-                    pythonObjectAddress: nodeAddress,
-                    pythonObjectTypeName: typeName,
-                    dictEntriesOfInterest: entriesOfInterest,
-                    otherDictEntriesKeys: otherKeys?.ToArray() ?? [],
-                    children: maxDepth > 0 && childrenAddress != 0 ? ReadChildren(childrenAddress, maxDepth - 1) : null);
+            if (existing?.pythonObjectTypeName != typeName)
+                existing = null;
+
+            if (!TryReadNodeEntries(
+                tableAddress,
+                tableSize,
+                existing,
+                out var entriesOfInterest,
+                out var otherKeys,
+                out var childrenAddress))
+            {
+                return null;
+            }
+
+            var previousChildren = ImmutableCollectionsMarshal.AsArray(existing?.children ?? default);
+
+            var children =
+                maxDepth > 0 && childrenAddress != 0
+                ?
+                ReadChildren(childrenAddress, maxDepth - 1, previousChildren)
+                :
+                null;
+
+            if (existing is not null &&
+                ReferenceEquals(entriesOfInterest, existing.dictEntriesOfInterest.Storage) &&
+                ReferenceEquals(otherKeys, ImmutableCollectionsMarshal.AsArray(existing.otherDictEntriesKeys)) &&
+                ReferenceEquals(children, previousChildren))
+            {
+                return existing;
+            }
+
+            return new UITreeNode(nodeAddress, typeName, entriesOfInterest, otherKeys, children);
+        }
+
+        bool TryReadNodeEntries(
+            ulong tableAddress,
+            int tableSize,
+            UITreeNode existing,
+            out Dictionary<string, object> entriesOfInterest,
+            out string[] otherKeys,
+            out ulong childrenAddress)
+        {
+            entriesOfInterest = null;
+            otherKeys = null;
+            childrenAddress = 0;
+            byte[] rented = null;
+
+            Span<byte> table =
+                tableSize <= 512
+                ?
+                stackalloc byte[tableSize]
+                :
+                (rented = ArrayPool<byte>.Shared.Rent(tableSize)).AsSpan(0, tableSize);
+
+            try
+            {
+                if (memoryReader.ReadBytes(tableAddress, table) != tableSize)
+                    return false;
+
+                var previousEntries = existing?.dictEntriesOfInterest ?? default;
+                // Compare using per-read scratch, then copy only a changed map into snapshot storage.
+                var entries = existing is null ? new Dictionary<string, object>() : (scratchEntries ??= []);
+                var unknownKeys = scratchOtherKeys;
+
+                for (var offset = 0; offset < tableSize; offset += DictionarySlotSize)
+                {
+                    var key = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 8)..]);
+                    var value = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 16)..]);
+
+                    if (key == 0 || value == 0 || GetPythonTypeNameFromPythonObjectAddress(key) is not "str")
+                        continue;
+
+                    var keyString = ReadKeyString(key);
+
+                    if (!DictEntriesOfInterestKeys.Contains(keyString))
+                    {
+                        (unknownKeys ??= scratchOtherKeys = []).Add(keyString);
+                        continue;
+                    }
+
+                    object previousValue = null;
+
+                    if (existing is not null)
+                        previousEntries.TryGetValue(keyString, out previousValue);
+
+                    var representation = GetDictEntryValueRepresentation(value, previousValue);
+
+                    if (representation is UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                        continue;
+
+                    if (keyString is "children")
+                        childrenAddress = value;
+
+                    entries[keyString] = representation;
+                }
+
+                if (entries.TryGetValue("_display", out var display) && display is false)
+                    return false;
+
+                entriesOfInterest =
+                    existing is null
+                    ?
+                    entries
+                    :
+                    previousEntries.Equals(new UITreeNode.Entries(entries))
+                    ?
+                    previousEntries.Storage
+                    :
+                    new Dictionary<string, object>(entries);
+
+                otherKeys =
+                    existing is not null && !existing.otherDictEntriesKeys.IsDefault &&
+                    existing.otherDictEntriesKeys.AsSpan().SequenceEqual(CollectionsMarshal.AsSpan(unknownKeys))
+                    ?
+                    ImmutableCollectionsMarshal.AsArray(existing.otherDictEntriesKeys)
+                    :
+                    unknownKeys?.ToArray() ?? [];
+
+                return true;
+            }
+            finally
+            {
+                scratchEntries?.Clear();
+                scratchOtherKeys?.Clear();
+
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
+            }
         }
 
         ulong ReadChildrenObjectsAddress(ulong wrapperAddress)
@@ -793,24 +982,50 @@ public class EveOnline64
             if (memoryReader.ReadBytes(wrapperAddress, header) != header.Length)
                 return 0;
 
-            var entries = ReadDictionaryEntries(BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]));
-
-            if (entries is not null)
+            if (!TryReadDictionaryTableInfo(
+                BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]),
+                out var tableAddress,
+                out var tableSize))
             {
-                foreach (var (key, value) in entries)
+                return 0;
+            }
+
+            byte[] rented = null;
+
+            Span<byte> table =
+                tableSize <= 512
+                ?
+                stackalloc byte[tableSize]
+                :
+                (rented = ArrayPool<byte>.Shared.Rent(tableSize)).AsSpan(0, tableSize);
+
+            try
+            {
+                if (memoryReader.ReadBytes(tableAddress, table) != tableSize)
+                    return 0;
+
+                for (var offset = 0; offset < tableSize; offset += DictionarySlotSize)
                 {
-                    if (GetPythonTypeNameFromPythonObjectAddress(key) is "str" &&
+                    var key = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 8)..]);
+                    var value = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 16)..]);
+
+                    if (key != 0 && value != 0 && GetPythonTypeNameFromPythonObjectAddress(key) is "str" &&
                         ReadKeyString(key) is "_childrenObjects")
                     {
                         return value;
                     }
                 }
-            }
 
-            return 0;
+                return 0;
+            }
+            finally
+            {
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
+            }
         }
 
-        UITreeNode[] ReadChildren(ulong wrapperAddress, int childDepth)
+        UITreeNode[] ReadChildren(ulong wrapperAddress, int childDepth, UITreeNode[] existing)
         {
             var listAddress = ReadChildrenObjectsAddress(wrapperAddress);
 
@@ -829,7 +1044,7 @@ public class EveOnline64
                 return null;
 
             if (count == 0)
-                return [];
+                return existing is { Length: 0 } ? existing : [];
 
             var itemsAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x18..]);
             var itemsSize = (int)count * sizeof(ulong);
@@ -847,17 +1062,35 @@ public class EveOnline64
                 if (memoryReader.ReadBytes(itemsAddress, items) != itemsSize)
                     return null;
 
-                var children = new UITreeNode[(int)count];
+                UITreeNode[] children = existing is null ? new UITreeNode[(int)count] : null;
                 var childrenRead = 0;
 
                 for (var offset = 0; offset < itemsSize; offset += sizeof(ulong))
                 {
                     var childAddress = BinaryPrimitives.ReadUInt64LittleEndian(items[offset..]);
-                    var child = ReadNode(childAddress, childDepth);
 
-                    if (child is not null)
-                        children[childrenRead++] = child;
+                    var previous =
+                        existing is not null && childrenRead < existing.Length ? existing[childrenRead] : null;
+
+                    var child = ReadNode(childAddress, childDepth, previous);
+
+                    if (child is null)
+                        continue;
+
+                    if (children is null && !ReferenceEquals(child, previous))
+                    {
+                        children = new UITreeNode[(int)count];
+                        existing.AsSpan(0, childrenRead).CopyTo(children);
+                    }
+
+                    if (children is not null)
+                        children[childrenRead] = child;
+
+                    ++childrenRead;
                 }
+
+                if (children is null)
+                    return childrenRead == existing.Length ? existing : existing.AsSpan(0, childrenRead).ToArray();
 
                 if (childrenRead != children.Length)
                     Array.Resize(ref children, childrenRead);
@@ -872,7 +1105,11 @@ public class EveOnline64
         }
     }
 
-    static string ReadPythonStringValue(ulong stringObjectAddress, IMemoryReader memoryReader, int maxLength)
+    static string ReadPythonStringValue(
+        ulong stringObjectAddress,
+        IMemoryReader memoryReader,
+        int maxLength,
+        string existing = null)
     {
         //  https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/stringobject.h
 
@@ -886,10 +1123,21 @@ public class EveOnline64
         if (size > (ulong)maxLength)
             return "String too long.";
 
-        return ReadStringBytes(memoryReader, stringObjectAddress + 0x20, (int)size, System.Text.Encoding.ASCII);
+        return
+            ReadStringBytes(
+                memoryReader,
+                stringObjectAddress + 0x20,
+                (int)size,
+                System.Text.Encoding.ASCII,
+                existing);
     }
 
-    static string ReadStringBytes(IMemoryReader memoryReader, ulong address, int size, System.Text.Encoding encoding)
+    static string ReadStringBytes(
+        IMemoryReader memoryReader,
+        ulong address,
+        int size,
+        System.Text.Encoding encoding,
+        string existing)
     {
         if (size == 0)
             return string.Empty;
@@ -905,17 +1153,45 @@ public class EveOnline64
 
         try
         {
-            return
-                memoryReader.ReadBytes(address, bytes) == size
-                ?
-                encoding.GetString(bytes)
-                :
-                "Failed to read string bytes.";
+            if (memoryReader.ReadBytes(address, bytes) != size)
+                return "Failed to read string bytes.";
+
+            if (existing is not null && MatchesString(bytes, encoding, existing))
+                return existing;
+
+            return encoding.GetString(bytes);
         }
         finally
         {
             if (rented is not null)
                 ArrayPool<byte>.Shared.Return(rented);
+        }
+    }
+
+    static bool MatchesString(ReadOnlySpan<byte> bytes, System.Text.Encoding encoding, string existing)
+    {
+        var charCount = encoding == System.Text.Encoding.ASCII ? bytes.Length : bytes.Length / 2;
+
+        if (existing.Length != charCount)
+            return false;
+
+        char[] rented = null;
+
+        Span<char> decoded =
+            charCount <= 256
+            ?
+            stackalloc char[charCount]
+            :
+            (rented = ArrayPool<char>.Shared.Rent(charCount)).AsSpan(0, charCount);
+
+        try
+        {
+            return decoded[..encoding.GetChars(bytes, decoded)].SequenceEqual(existing);
+        }
+        finally
+        {
+            if (rented is not null)
+                ArrayPool<char>.Shared.Return(rented);
         }
     }
 

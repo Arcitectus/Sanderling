@@ -1,0 +1,454 @@
+{"pythonObjectAddress": "10000000", "pythonObjectTypeName": "UIRoot", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 1024, "_displayHeight": 896}, "otherDictEntriesKeys": null, "children": [
+  {"pythonObjectAddress": "10000001", "pythonObjectTypeName": "LayerCore", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 1024, "_displayHeight": 896}, "otherDictEntriesKeys": null, "children": [
+    {"pythonObjectAddress": "10000002", "pythonObjectTypeName": "OverviewWindow", "dictEntriesOfInterest": {"_displayX": 24, "_displayY": 24, "_displayWidth": 740, "_displayHeight": 800}, "otherDictEntriesKeys": null, "children": [
+      {"pythonObjectAddress": "10000003", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+        {"pythonObjectAddress": "10000004", "pythonObjectTypeName": "DefaultWindowControls", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000005", "pythonObjectTypeName": "WindowControls", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000006", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000007", "pythonObjectTypeName": "WindowControlButton", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000008", "pythonObjectTypeName": "ButtonIcon", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000009", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000010", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null}
+                ]}
+              ]}
+            ]},
+            {"pythonObjectAddress": "10000011", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000012", "pythonObjectTypeName": "MenuButtonIcon", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000013", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                {"pythonObjectAddress": "10000014", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null}
+              ]}
+            ]},
+            {"pythonObjectAddress": "10000015", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]}
+      ]},
+      {"pythonObjectAddress": "10000016", "pythonObjectTypeName": "Resizer", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+        {"pythonObjectAddress": "10000017", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000018", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000019", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000020", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000021", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000022", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000023", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000024", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000025", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000026", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000027", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000028", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000029", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000030", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000031", "pythonObjectTypeName": "StretchSpriteVertical", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000032", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000033", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000034", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000035", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000036", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000037", "pythonObjectTypeName": "StretchSpriteVertical", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000038", "pythonObjectTypeName": "ResizeHandle", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000039", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000040", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]}
+        ]}
+      ]},
+      {"pythonObjectAddress": "10000041", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+        {"pythonObjectAddress": "10000042", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000043", "pythonObjectTypeName": "SmallWindowHeader", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000044", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000045", "pythonObjectTypeName": "WindowCaption", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000046", "pythonObjectTypeName": "Label", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture caption 01"}, "otherDictEntriesKeys": null, "children": null}
+              ]},
+              {"pythonObjectAddress": "10000047", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null}
+            ]}
+          ]}
+        ]},
+        {"pythonObjectAddress": "10000048", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+          {"pythonObjectAddress": "10000049", "pythonObjectTypeName": "OverviewTabGroup", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000050", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000051", "pythonObjectTypeName": "SelectionIndicatorLine", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+            ]},
+            {"pythonObjectAddress": "10000052", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000053", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000054", "pythonObjectTypeName": "OverviewTab", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000055", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000056", "pythonObjectTypeName": "EveLabelMedium", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture tab 01"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000057", "pythonObjectTypeName": "ActivityIndicator", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000058", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                ]},
+                {"pythonObjectAddress": "10000059", "pythonObjectTypeName": "OverviewTab", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000060", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000061", "pythonObjectTypeName": "EveLabelMedium", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture tab 02"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000062", "pythonObjectTypeName": "ActivityIndicator", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000063", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                ]},
+                {"pythonObjectAddress": "10000064", "pythonObjectTypeName": "OverviewTab", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000065", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000066", "pythonObjectTypeName": "EveLabelMedium", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture tab 03"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000067", "pythonObjectTypeName": "ActivityIndicator", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000068", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                ]},
+                {"pythonObjectAddress": "10000069", "pythonObjectTypeName": "OverviewTab", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000070", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000071", "pythonObjectTypeName": "EveLabelMedium", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture tab 04"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000072", "pythonObjectTypeName": "ActivityIndicator", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000073", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                ]},
+                {"pythonObjectAddress": "10000074", "pythonObjectTypeName": "OverviewTab", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000075", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000076", "pythonObjectTypeName": "EveLabelMedium", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_setText": "Fixture tab 05"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000077", "pythonObjectTypeName": "ActivityIndicator", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                  {"pythonObjectAddress": "10000078", "pythonObjectTypeName": "StretchSpriteHorizontal", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                ]}
+              ]},
+              {"pythonObjectAddress": "10000079", "pythonObjectTypeName": "TrailingContainer", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000080", "pythonObjectTypeName": "ContainerAutoSize", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000081", "pythonObjectTypeName": "ButtonIcon", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000082", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000083", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null}
+                  ]}
+                ]}
+              ]}
+            ]}
+          ]},
+          {"pythonObjectAddress": "10000084", "pythonObjectTypeName": "DividerLine", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000085", "pythonObjectTypeName": "Fill", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+          ]},
+          {"pythonObjectAddress": "10000086", "pythonObjectTypeName": "BasicDynamicScroll", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+            {"pythonObjectAddress": "10000087", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+              {"pythonObjectAddress": "10000088", "pythonObjectTypeName": "SortHeaders", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 30}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000089", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000090", "pythonObjectTypeName": "Header", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": []},
+                  {"pythonObjectAddress": "10000091", "pythonObjectTypeName": "Header", "dictEntriesOfInterest": {"_displayX": 180, "_displayY": 0, "_displayWidth": 164, "_displayHeight": 24}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000092", "pythonObjectTypeName": "Icon", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000093", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000094", "pythonObjectTypeName": "EveLabelSmall", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 162, "_displayHeight": 20, "_setText": "Distance"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000095", "pythonObjectTypeName": "Header", "dictEntriesOfInterest": {"_displayX": 360, "_displayY": 0, "_displayWidth": 164, "_displayHeight": 24}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000096", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000097", "pythonObjectTypeName": "EveLabelSmall", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 162, "_displayHeight": 20, "_setText": "Name"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000098", "pythonObjectTypeName": "Header", "dictEntriesOfInterest": {"_displayX": 540, "_displayY": 0, "_displayWidth": 164, "_displayHeight": 24}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000099", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000100", "pythonObjectTypeName": "EveLabelSmall", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 162, "_displayHeight": 20, "_setText": "Type"}, "otherDictEntriesKeys": null, "children": null}
+                  ]},
+                  {"pythonObjectAddress": "10000101", "pythonObjectTypeName": "Header", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 164, "_displayHeight": 24}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000102", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000103", "pythonObjectTypeName": "EveLabelSmall", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 162, "_displayHeight": 20, "_setText": "Icon"}, "otherDictEntriesKeys": null, "children": null}
+                  ]}
+                ]}
+              ]},
+              {"pythonObjectAddress": "10000104", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 721, "_displayHeight": 751}, "otherDictEntriesKeys": null, "children": [
+                {"pythonObjectAddress": "10000105", "pythonObjectTypeName": "Container", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 720, "_displayHeight": 750}, "otherDictEntriesKeys": null, "children": [
+                  {"pythonObjectAddress": "10000106", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 40, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000107", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000108", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000109", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000110", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50137 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000111", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000112", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000113", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 62, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000114", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000115", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000116", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000117", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50137 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000118", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000119", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000120", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 84, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000121", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000122", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 03"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000123", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 03"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000124", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50137 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000125", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000126", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000127", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 106, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000128", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000129", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 04"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000130", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 04"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000131", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50274 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000132", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000133", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000134", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 128, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000135", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000136", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 05"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000137", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 05"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000138", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50411 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000139", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000140", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000141", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 150, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000142", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000143", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 06"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000144", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 06"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000145", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50548 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000146", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000147", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000148", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 172, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000149", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000150", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 06"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000151", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 07"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000152", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50548 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000153", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000154", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000155", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 194, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000156", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000157", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 07"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000158", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 08"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000159", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50548 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000160", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000161", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000162", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 216, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000163", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000164", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 04"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000165", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 09"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000166", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50685 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000167", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000168", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000169", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 238, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000170", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000171", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000172", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 10"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000173", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50822 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000174", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000175", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000176", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 260, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000177", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000178", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 08"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000179", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 11"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000180", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50959 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000181", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000182", "pythonObjectTypeName": "FlagIconWithState", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                        {"pythonObjectAddress": "10000183", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                      ]},
+                      {"pythonObjectAddress": "10000184", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000185", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 282, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000186", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000187", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 09"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000188", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 12"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000189", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "50959 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000190", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000191", "pythonObjectTypeName": "FlagIconWithState", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                        {"pythonObjectAddress": "10000192", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                      ]},
+                      {"pythonObjectAddress": "10000193", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000194", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 304, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000195", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000196", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 06"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000197", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 13"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000198", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51096 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000199", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000200", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000201", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 326, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000202", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000203", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 10"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000204", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 14"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000205", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51096 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000206", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000207", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000208", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 348, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000209", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000210", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 11"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000211", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000212", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51233 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000213", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000214", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000215", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 370, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000216", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000217", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 12"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000218", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 16"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000219", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51233 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000220", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000221", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000222", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 392, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000223", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000224", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 06"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000225", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 17"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000226", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51370 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000227", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000228", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000229", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 414, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000230", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000231", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 13"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000232", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 18"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000233", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51507 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000234", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000235", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000236", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 436, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000237", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000238", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 13"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000239", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 19"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000240", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51507 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000241", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000242", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000243", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 458, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000244", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000245", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 13"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000246", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 20"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000247", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51507 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000248", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000249", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000250", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 480, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000251", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000252", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 14"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000253", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 21"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000254", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51644 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000255", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000256", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000257", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 502, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000258", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000259", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 09"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000260", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 22"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000261", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51644 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000262", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000263", "pythonObjectTypeName": "FlagIconWithState", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                        {"pythonObjectAddress": "10000264", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                      ]},
+                      {"pythonObjectAddress": "10000265", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000266", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 524, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000267", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 01"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000268", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 14"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000269", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 23"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000270", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "51781 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000271", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000272", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 31, "gPercent": 49, "bPercent": 67}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000273", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 546, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000274", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000275", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000276", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 24"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000277", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "52877 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000278", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000279", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000280", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 568, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000281", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000282", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000283", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 25"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000284", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "53014 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000285", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000286", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000287", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 590, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000288", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000289", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000290", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 26"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000291", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "53151 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000292", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000293", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000294", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 612, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000295", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000296", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000297", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 24"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000298", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "53288 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000299", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000300", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000301", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 634, "_displayWidth": 720, "_displayHeight": 20, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000302", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 32, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000303", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000304", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "Fixture object 26"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000305", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 16, "_text": "53425 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000306", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 2, "_displayWidth": 20, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000307", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000308", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 657, "_displayWidth": 721, "_displayHeight": 21, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000309", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 33, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture marker 04"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000310", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture type 16"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000311", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture object 27"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000312", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "53562 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000313", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 3, "_displayWidth": 20, "_displayHeight": 17}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000314", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+                      {"pythonObjectAddress": "10000315", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "targetedByMeIndicator"}, "otherDictEntriesKeys": null, "children": null},
+                      {"pythonObjectAddress": "10000316", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 42, "gPercent": 78, "bPercent": 44}}, "otherDictEntriesKeys": null, "children": null},
+                      {"pythonObjectAddress": "10000317", "pythonObjectTypeName": "BlinkingSpriteOnSharedCurve", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]},
+                  {"pythonObjectAddress": "10000318", "pythonObjectTypeName": "OverviewScrollEntry", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 679, "_displayWidth": 721, "_displayHeight": 21, "_opacity": 1.0}, "otherDictEntriesKeys": null, "children": [
+                    {"pythonObjectAddress": "10000319", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 33, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture marker 02"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000320", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 572, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture type 15"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000321", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 392, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "Fixture object 28"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000322", "pythonObjectTypeName": "OverviewLabel", "dictEntriesOfInterest": {"_displayX": 212, "_displayY": 0, "_displayWidth": 100, "_displayHeight": 17, "_text": "53699 m"}, "otherDictEntriesKeys": null, "children": null},
+                    {"pythonObjectAddress": "10000323", "pythonObjectTypeName": "SpaceObjectIcon", "dictEntriesOfInterest": {"_displayX": 4, "_displayY": 3, "_displayWidth": 20, "_displayHeight": 17}, "otherDictEntriesKeys": null, "children": [
+                      {"pythonObjectAddress": "10000324", "pythonObjectTypeName": "Sprite", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16, "_name": "iconSprite", "_color": {"aPercent": 100, "rPercent": 20, "gPercent": 20, "bPercent": 20}}, "otherDictEntriesKeys": null, "children": null}
+                    ]}
+                  ]}
+                ]}
+              ]}
+            ]}
+          ]}
+        ]}
+      ]},
+      {"pythonObjectAddress": "10000325", "pythonObjectTypeName": "WindowUnderlay", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": [
+        {"pythonObjectAddress": "10000326", "pythonObjectTypeName": "SelectionIndicatorLine", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null},
+        {"pythonObjectAddress": "10000327", "pythonObjectTypeName": "Frame", "dictEntriesOfInterest": {"_displayX": 0, "_displayY": 0, "_displayWidth": 24, "_displayHeight": 16}, "otherDictEntriesKeys": null, "children": null}
+      ]}
+    ]}
+  ]}
+]}

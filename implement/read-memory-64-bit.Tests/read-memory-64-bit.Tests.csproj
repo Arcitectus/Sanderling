@@ -15,4 +15,8 @@
     <PackageReference Include="xunit.v3.core" Version="4.0.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestData/2026-12-19-overview/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
