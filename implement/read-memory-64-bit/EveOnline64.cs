@@ -1182,8 +1182,10 @@ public class EveOnline64
         return BitConverter.ToDouble(pythonObjectMemory.Value.Span[0x10..]);
     }
 
+    static readonly System.Text.Json.JsonSerializerOptions SerializationOptions = MemoryReadingJsonSerializerOptions;
+
     static public string SerializeMemoryReadingNodeToJson(object obj) =>
-        System.Text.Json.JsonSerializer.Serialize(obj, MemoryReadingJsonSerializerOptions);
+        System.Text.Json.JsonSerializer.Serialize(obj, SerializationOptions);
 
     static public System.Text.Json.JsonSerializerOptions MemoryReadingJsonSerializerOptions =>
         new()
