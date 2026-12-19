@@ -3,25 +3,29 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 namespace read_memory_64_bit;
 
 
 public class EveOnline64
 {
+    [SupportedOSPlatform("windows")]
     static public IImmutableList<ulong> EnumeratePossibleAddressesForUIRootObjectsFromProcessId(int processId)
     {
-        var memoryReader = new MemoryReaderFromLiveProcess(processId);
+        using var memoryReader = new MemoryReaderFromLiveProcess(processId);
 
         var (committedMemoryRegions, _) = ReadCommittedMemoryRegionsWithoutContentFromProcessId(processId);
 
         return EnumeratePossibleAddressesForUIRootObjects(committedMemoryRegions, memoryReader);
     }
 
+    [SupportedOSPlatform("windows")]
     static public (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> logEntries)
         ReadCommittedMemoryRegionsWithContentFromProcessId(int processId) =>
         ReadCommittedMemoryRegionsFromProcessId(processId, readContent: true);
 
+    [SupportedOSPlatform("windows")]
     static public (IImmutableList<(ulong baseAddress, ulong length)> memoryRegions, IImmutableList<string> logEntries)
         ReadCommittedMemoryRegionsWithoutContentFromProcessId(int processId)
     {
@@ -35,6 +39,7 @@ public class EveOnline64
         return (memoryRegions, genericResult.logEntries);
     }
 
+    [SupportedOSPlatform("windows")]
     static public (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> logEntries)
         ReadCommittedMemoryRegionsFromProcessId(
         int processId,
@@ -46,9 +51,13 @@ public class EveOnline64
         return (memoryRegions, logEntries);
     }
 
+    [SupportedOSPlatform("windows")]
     internal static (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> logEntries, string firstError)
         ReadCommittedMemoryRegionsWithDiagnostics(int processId, bool readContent)
     {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Capturing process memory requires Windows.");
+
         var logEntries = new List<string>();
         var committedRegions = new List<SampleMemoryRegion>();
         string firstError = null;

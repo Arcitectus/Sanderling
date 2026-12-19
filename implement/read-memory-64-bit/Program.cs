@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Threading.Tasks;
 
 namespace read_memory_64_bit;
@@ -51,6 +52,12 @@ class Program
                 saveProcessSampleCmd.OnExecute(
                     () =>
                     {
+                        if (!OperatingSystem.IsWindows())
+                        {
+                            Console.Error.WriteLine("Capturing a live process sample requires Windows.");
+                            return 1;
+                        }
+
                         var processIdArgument = processIdParam.Value();
 
                         var delayMilliSeconds =
@@ -169,6 +176,12 @@ class Program
                             :
                             null;
 
+                        if (processId.HasValue && !OperatingSystem.IsWindows())
+                        {
+                            Console.Error.WriteLine("Reading from a live process requires Windows. Use --source-file to read from a sample.");
+                            return 1;
+                        }
+
                         (IMemoryReader, IImmutableList<ulong>) GetMemoryReaderAndRootAddressesFromProcessSampleFile(
                             byte[] processSampleFile)
                         {
@@ -225,7 +238,7 @@ class Program
 
                         (IMemoryReader, IImmutableList<ulong>) GetMemoryReaderAndRootAddresses()
                         {
-                            if (processId.HasValue)
+                            if (processId.HasValue && OperatingSystem.IsWindows())
                             {
                                 var possibleRootAddresses =
                                     0 < rootAddressArgument?.Length
@@ -257,6 +270,7 @@ class Program
                         }
 
                         var (memoryReader, uiRootCandidatesAddresses) = GetMemoryReaderAndRootAddresses();
+                        using var disposableReader = memoryReader as IDisposable;
 
                         IImmutableList<UITreeNode> ReadUITrees() =>
                             uiRootCandidatesAddresses
@@ -358,6 +372,8 @@ class Program
                         {
                             Console.WriteLine("No largest UI tree.");
                         }
+
+                        return 0;
                     });
             });
 
@@ -373,6 +389,7 @@ class Program
         return app.Execute(args);
     }
 
+    [SupportedOSPlatform("windows")]
     static (byte[] zipFile, string firstError) GetProcessSampleFileFromProcessId(int processId)
     {
         var beginMainWindowClientAreaScreenshotBmp =
@@ -406,6 +423,7 @@ class Program
 
     //  Screenshot implementation found at https://github.com/Viir/bots/blob/225c680115328d9ba0223760cec85d56f2ea9a87/implement/templates/locate-object-in-window/src/BotEngine/VolatileHostWindowsApi.elm#L479-L557
 
+    [SupportedOSPlatform("windows")]
     static public byte[] BMPFileFromBitmap(System.Drawing.Bitmap bitmap)
     {
         using var stream = new System.IO.MemoryStream();
@@ -414,6 +432,7 @@ class Program
         return stream.ToArray();
     }
 
+    [SupportedOSPlatform("windows")]
     static public int[][] GetScreenshotOfWindowAsPixelsValuesR8G8B8(IntPtr windowHandle)
     {
         var screenshotAsBitmap =
@@ -457,6 +476,7 @@ class Program
     }
 
     //  https://github.com/Viir/bots/blob/225c680115328d9ba0223760cec85d56f2ea9a87/implement/templates/locate-object-in-window/src/BotEngine/VolatileHostWindowsApi.elm#L535-L557
+    [SupportedOSPlatform("windows")]
     static public System.Drawing.Bitmap GetScreenshotOfWindowAsBitmap(IntPtr windowHandle)
     {
         SetProcessDPIAware();
@@ -481,6 +501,7 @@ class Program
         return asBitmap;
     }
 
+    [SupportedOSPlatform("windows")]
     static byte[] TryCaptureClientAreaScreenshot(int processId, string phase, out string error)
     {
         var operation = "Process.GetProcessById";
