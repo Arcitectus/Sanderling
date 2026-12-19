@@ -1,4 +1,6 @@
 using System;
+using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -242,191 +244,84 @@ public class EveOnline64
         var memoryRegionsOrderedByAddress =
             memoryRegions
             .OrderBy(memoryRegion => memoryRegion.baseAddress)
-            .ToImmutableArray();
+            .ToArray();
 
-        string ReadNullTerminatedAsciiStringFromAddressUpTo255(ulong address)
+        const int bufferSize = 1024 * 1024;
+        // Keep enough lookahead to check a candidate whose header straddles two reads.
+        const int lookahead = 4 * sizeof(ulong);
+        const int stride = bufferSize - lookahead;
+        var buffer = ArrayPool<byte>.Shared.Rent(bufferSize);
+
+        try
         {
-            var asMemory = memoryReader.ReadBytes(address, 0x100);
-
-            if (asMemory is null)
-                return null;
-
-            var asSpan = asMemory.Value.Span;
-
-            var length = 0;
-
-            for (var i = 0; i < asSpan.Length; ++i)
-            {
-                length = i;
-
-                if (asSpan[i] == 0)
-                    break;
-            }
-
-            return System.Text.Encoding.ASCII.GetString(asSpan[..length]);
+            var metatypes = Scan(candidateTypes: null, "type"u8).ToHashSet();
+            var rootTypes = Scan(metatypes, "UIRoot"u8).ToHashSet();
+            return Scan(rootTypes, []).ToImmutableList();
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
 
-        ReadOnlyMemory<ulong>? ReadMemoryRegionContentAsULongArray((ulong baseAddress, ulong length) memoryRegion)
+        List<ulong> Scan(HashSet<ulong> candidateTypes, ReadOnlySpan<byte> typeName)
         {
-            var lengthAsInt = (int)memoryRegion.length;
+            var candidates = new List<ulong>();
 
-            if (lengthAsInt < 0)
-                return null;
+            if (candidateTypes?.Count is 0)
+                return candidates;
 
-            if (int.MaxValue < memoryRegion.length)
+            var minType = candidateTypes?.Min() ?? 0;
+            var maxType = candidateTypes?.Max() ?? 0;
+            Span<byte> nameBuffer = stackalloc byte[typeName.Length + 1];
+
+            foreach (var (baseAddress, length) in memoryRegionsOrderedByAddress)
             {
-                /*
-                 * TODO: Check if Windows API could possibly report such large memory regions.
-                 * If that is the case, implement reading in chunks.
-                 * */
-                return null;
-            }
-
-            var asByteArray =
-                memoryReader.ReadBytes(memoryRegion.baseAddress, lengthAsInt);
-
-            if (asByteArray is null)
-                return null;
-
-            return TransformMemoryContent.AsULongMemory(asByteArray.Value);
-        }
-
-        IEnumerable<ulong> EnumerateCandidatesForPythonTypeObjectType()
-        {
-            IEnumerable<ulong> EnumerateCandidatesForPythonTypeObjectTypeInMemoryRegion(
-                (ulong baseAddress, ulong length) memoryRegion)
-            {
-                var memoryRegionContentAsULongArray =
-                    ReadMemoryRegionContentAsULongArray(memoryRegion);
-
-                if (memoryRegionContentAsULongArray is null)
-                    yield break;
-
-                for (var candidateAddressIndex = 0; candidateAddressIndex < memoryRegionContentAsULongArray.Value.Length - 4; ++candidateAddressIndex)
-                {
-                    var candidateAddressInProcess = memoryRegion.baseAddress + (ulong)candidateAddressIndex * 8;
-
-                    var candidate_ob_type = memoryRegionContentAsULongArray.Value.Span[candidateAddressIndex + 1];
-
-                    if (candidate_ob_type != candidateAddressInProcess)
-                        continue;
-
-                    var candidate_tp_name =
-                        ReadNullTerminatedAsciiStringFromAddressUpTo255(
-                            memoryRegionContentAsULongArray.Value.Span[candidateAddressIndex + 3]);
-
-                    if (candidate_tp_name is not "type")
-                        continue;
-
-                    yield return candidateAddressInProcess;
-                }
-            }
-
-            return
-                memoryRegionsOrderedByAddress
-                .AsParallel()
-                .WithDegreeOfParallelism(3)
-                .SelectMany(EnumerateCandidatesForPythonTypeObjectTypeInMemoryRegion)
-                .ToImmutableArray();
-        }
-
-        IEnumerable<(ulong address, string tp_name)> EnumerateCandidatesForPythonTypeObjects(
-            IImmutableList<ulong> typeObjectCandidatesAddresses)
-        {
-            if (typeObjectCandidatesAddresses.Count < 1)
-                yield break;
-
-            var typeAddressMin = typeObjectCandidatesAddresses.Min();
-            var typeAddressMax = typeObjectCandidatesAddresses.Max();
-
-            foreach (var memoryRegion in memoryRegionsOrderedByAddress)
-            {
-                var memoryRegionContentAsULongArray = ReadMemoryRegionContentAsULongArray(memoryRegion);
-
-                if (memoryRegionContentAsULongArray is null)
+                if (length <= lookahead || length - 1 > ulong.MaxValue - baseAddress)
                     continue;
 
-                for (var candidateAddressIndex = 0; candidateAddressIndex < memoryRegionContentAsULongArray.Value.Length - 4; ++candidateAddressIndex)
+                for (ulong offset = 0; offset < length - lookahead;)
                 {
-                    var candidateAddressInProcess = memoryRegion.baseAddress + (ulong)candidateAddressIndex * 8;
+                    var startAddress = baseAddress + offset;
+                    var requested = (int)Math.Min((ulong)bufferSize, length - offset);
+                    var bytesRead = memoryReader.ReadBytes(startAddress, buffer.AsSpan(0, requested));
+                    var chunk = buffer.AsSpan(0, bytesRead);
+                    var candidateBytes = bytesRead / sizeof(ulong) * sizeof(ulong) - lookahead;
 
-                    var candidate_ob_type = memoryRegionContentAsULongArray.Value.Span[candidateAddressIndex + 1];
-
+                    for (int index = 0; index < candidateBytes; index += sizeof(ulong))
                     {
-                        //  This check is redundant with the following one. It just implements a specialization to optimize runtime expenses.
-                        if (candidate_ob_type < typeAddressMin || typeAddressMax < candidate_ob_type)
+                        var typeAddress = BinaryPrimitives.ReadUInt64LittleEndian(chunk[(index + 8)..]);
+                        var candidateAddress = startAddress + (ulong)index;
+
+                        if (candidateTypes is null
+                        ?
+                        typeAddress != candidateAddress
+                        :
+                        typeAddress < minType || maxType < typeAddress || !candidateTypes.Contains(typeAddress))
+                        {
                             continue;
+                        }
+
+                        if (!typeName.IsEmpty)
+                        {
+                            var nameAddress = BinaryPrimitives.ReadUInt64LittleEndian(chunk[(index + 24)..]);
+                            var nameLength = memoryReader.ReadBytes(nameAddress, nameBuffer);
+
+                            if (nameLength != nameBuffer.Length || nameBuffer[typeName.Length] != 0 ||
+                                !nameBuffer[..typeName.Length].SequenceEqual(typeName))
+                            {
+                                continue;
+                            }
+                        }
+
+                        candidates.Add(candidateAddress);
                     }
 
-                    if (!typeObjectCandidatesAddresses.Contains(candidate_ob_type))
-                        continue;
-
-                    var candidate_tp_name =
-                        ReadNullTerminatedAsciiStringFromAddressUpTo255(
-                            memoryRegionContentAsULongArray.Value.Span[candidateAddressIndex + 3]);
-
-                    if (candidate_tp_name is null)
-                        continue;
-
-                    yield return (candidateAddressInProcess, candidate_tp_name);
+                    offset += (ulong)Math.Min(stride, requested);
                 }
             }
+
+            return candidates;
         }
-
-        IEnumerable<ulong> EnumerateCandidatesForInstancesOfPythonType(
-            IImmutableList<ulong> typeObjectCandidatesAddresses)
-        {
-            if (typeObjectCandidatesAddresses.Count < 1)
-                yield break;
-
-            var typeAddressMin = typeObjectCandidatesAddresses.Min();
-            var typeAddressMax = typeObjectCandidatesAddresses.Max();
-
-            foreach (var memoryRegion in memoryRegionsOrderedByAddress)
-            {
-                var memoryRegionContentAsULongArray = ReadMemoryRegionContentAsULongArray(memoryRegion);
-
-                if (memoryRegionContentAsULongArray is null)
-                    continue;
-
-                for (var candidateAddressIndex = 0; candidateAddressIndex < memoryRegionContentAsULongArray.Value.Length - 4; ++candidateAddressIndex)
-                {
-                    var candidateAddressInProcess = memoryRegion.baseAddress + (ulong)candidateAddressIndex * 8;
-
-                    var candidate_ob_type = memoryRegionContentAsULongArray.Value.Span[candidateAddressIndex + 1];
-
-                    {
-                        //  This check is redundant with the following one. It just implements a specialization to reduce processing time.
-                        if (candidate_ob_type < typeAddressMin || typeAddressMax < candidate_ob_type)
-                            continue;
-                    }
-
-                    if (!typeObjectCandidatesAddresses.Contains(candidate_ob_type))
-                        continue;
-
-                    yield return candidateAddressInProcess;
-                }
-            }
-        }
-
-        var uiRootTypeObjectCandidatesAddresses =
-            EnumerateCandidatesForPythonTypeObjects(EnumerateCandidatesForPythonTypeObjectType().ToImmutableList())
-            .Where(typeObject => typeObject.tp_name is "UIRoot")
-            .Select(typeObject => typeObject.address)
-            .ToImmutableList();
-
-        return
-            EnumerateCandidatesForInstancesOfPythonType(uiRootTypeObjectCandidatesAddresses)
-            .ToImmutableList();
-    }
-
-    struct PyDictEntry
-    {
-        public ulong hash;
-
-        public ulong key;
-
-        public ulong value;
     }
 
     static readonly ImmutableHashSet<string> DictEntriesOfInterestKeys =
@@ -523,71 +418,34 @@ public class EveOnline64
             "numJumps"
             );
 
-    struct LocalMemoryReadingTools
+    static object ReadingFromPythonType_unicode(ulong address, IMemoryReader memoryReader)
     {
-        public IMemoryReader memoryReader;
+        Span<byte> header = stackalloc byte[0x20];
 
-        public Func<ulong, IImmutableDictionary<string, ulong>> getDictionaryEntriesWithStringKeys;
-
-        public Func<ulong, string> GetPythonTypeNameFromPythonObjectAddress;
-
-        public Func<ulong, object> GetDictEntryValueRepresentation;
-    }
-
-    static readonly ImmutableDictionary<string, Func<ulong, LocalMemoryReadingTools, object>>
-        specializedReadingFromPythonType =
-        ImmutableDictionary<string, Func<ulong, LocalMemoryReadingTools, object>>.Empty
-        .Add("str", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_str))
-        .Add("unicode", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_unicode))
-        .Add("int", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_int))
-        .Add("bool", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_bool))
-        .Add("float", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_float))
-        .Add("PyColor", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_PyColor))
-        .Add("Bunch", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_Bunch))
-        /*
-         * 2024-05-26 observed dict entry with key "_setText" pointing to a python object of type "Link".
-         * The client used that instance of "Link" to display "Current Solar System" label in the location info panel.
-         * */
-        .Add("Link", new Func<ulong, LocalMemoryReadingTools, object>(ReadingFromPythonType_Link));
-
-    static object ReadingFromPythonType_str(ulong address, LocalMemoryReadingTools memoryReadingTools)
-    {
-        return ReadPythonStringValue(address, memoryReadingTools.memoryReader, 0x1000);
-    }
-
-    static object ReadingFromPythonType_unicode(ulong address, LocalMemoryReadingTools memoryReadingTools)
-    {
-        var pythonObjectMemory = memoryReadingTools.memoryReader.ReadBytes(address, 0x20);
-
-        if (!(pythonObjectMemory?.Length == 0x20))
+        if (memoryReader.ReadBytes(address, header) != header.Length)
             return "Failed to read python object memory.";
 
-        var unicode_string_length = BitConverter.ToUInt64(pythonObjectMemory.Value.Span[0x10..]);
+        var unicode_string_length = BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]);
 
         if (0x1000 < unicode_string_length)
             return "String too long.";
 
-        var stringBytesCount = (int)unicode_string_length * 2;
-
-        var stringBytes =
-            memoryReadingTools.memoryReader.ReadBytes(
-                BitConverter.ToUInt64(pythonObjectMemory.Value.Span[0x18..]),
-                stringBytesCount);
-
-        if (!(stringBytes?.Length == stringBytesCount))
-            return "Failed to read string bytes.";
-
-        return System.Text.Encoding.Unicode.GetString(stringBytes.Value.Span);
+        return
+            ReadStringBytes(
+                memoryReader,
+                BinaryPrimitives.ReadUInt64LittleEndian(header[0x18..]),
+                (int)unicode_string_length * 2,
+                System.Text.Encoding.Unicode);
     }
 
-    static object ReadingFromPythonType_int(ulong address, LocalMemoryReadingTools memoryReadingTools)
+    static object ReadingFromPythonType_int(ulong address, IMemoryReader memoryReader)
     {
-        var intObjectMemory = memoryReadingTools.memoryReader.ReadBytes(address, 0x18);
+        Span<byte> header = stackalloc byte[0x18];
 
-        if (!(intObjectMemory?.Length == 0x18))
+        if (memoryReader.ReadBytes(address, header) != header.Length)
             return "Failed to read int object memory.";
 
-        var value = BitConverter.ToInt64(intObjectMemory.Value.Span[0x10..]);
+        var value = BinaryPrimitives.ReadInt64LittleEndian(header[0x10..]);
 
         var asInt32 = (int)value;
 
@@ -602,31 +460,26 @@ public class EveOnline64
             };
     }
 
-    static object ReadingFromPythonType_bool(ulong address, LocalMemoryReadingTools memoryReadingTools)
+    static object ReadingFromPythonType_bool(ulong address, IMemoryReader memoryReader)
     {
-        var pythonObjectMemory = memoryReadingTools.memoryReader.ReadBytes(address, 0x18);
+        Span<byte> header = stackalloc byte[0x18];
 
-        if (!(pythonObjectMemory?.Length == 0x18))
+        if (memoryReader.ReadBytes(address, header) != header.Length)
             return "Failed to read python object memory.";
 
-        return BitConverter.ToInt64(pythonObjectMemory.Value.Span[0x10..]) != 0;
+        return BinaryPrimitives.ReadInt64LittleEndian(header[0x10..]) != 0;
     }
 
-    static object ReadingFromPythonType_float(ulong address, LocalMemoryReadingTools memoryReadingTools)
+    static object ReadingFromPythonType_PyColor(ulong address, TreeReader reader)
     {
-        return ReadPythonFloatObjectValue(address, memoryReadingTools.memoryReader);
-    }
+        Span<byte> header = stackalloc byte[0x18];
 
-    static object ReadingFromPythonType_PyColor(ulong address, LocalMemoryReadingTools memoryReadingTools)
-    {
-        var pyColorObjectMemory = memoryReadingTools.memoryReader.ReadBytes(address, 0x18);
-
-        if (!(pyColorObjectMemory?.Length == 0x18))
+        if (reader.MemoryReader.ReadBytes(address, header) != header.Length)
             return "Failed to read pyColorObjectMemory.";
 
-        var dictionaryAddress = BitConverter.ToUInt64(pyColorObjectMemory.Value.Span[0x10..]);
+        var dictionaryAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]);
 
-        var dictionaryEntries = memoryReadingTools.getDictionaryEntriesWithStringKeys(dictionaryAddress);
+        var dictionaryEntries = reader.GetDictionaryEntriesWithStringKeys(dictionaryAddress);
 
         if (dictionaryEntries is null)
             return "Failed to read dictionary entries.";
@@ -636,7 +489,7 @@ public class EveOnline64
             if (!dictionaryEntries.TryGetValue(dictEntryKey, out var valueAddress))
                 return null;
 
-            var valueAsFloat = ReadPythonFloatObjectValue(valueAddress, memoryReadingTools.memoryReader);
+            var valueAsFloat = ReadPythonFloatObjectValue(valueAddress, reader.MemoryReader);
 
             if (!valueAsFloat.HasValue)
                 return null;
@@ -654,14 +507,14 @@ public class EveOnline64
             };
     }
 
-    static object ReadingFromPythonType_Bunch(ulong address, LocalMemoryReadingTools memoryReadingTools)
+    static object ReadingFromPythonType_Bunch(ulong address, TreeReader reader)
     {
-        var dictionaryEntries = memoryReadingTools.getDictionaryEntriesWithStringKeys(address);
+        var dictionaryEntries = reader.GetDictionaryEntriesWithStringKeys(address);
 
         if (dictionaryEntries is null)
             return "Failed to read dictionary entries.";
 
-        var entriesOfInterest = new List<UITreeNode.DictEntry>();
+        var entriesOfInterest = new System.Text.Json.Nodes.JsonObject();
 
         foreach (var entry in dictionaryEntries)
         {
@@ -671,524 +524,407 @@ public class EveOnline64
             }
 
             entriesOfInterest.Add(
-                new UITreeNode.DictEntry(
-                    key: entry.Key,
-                    value: memoryReadingTools.GetDictEntryValueRepresentation(entry.Value)));
+                entry.Key,
+                System.Text.Json.JsonSerializer.SerializeToNode(
+                    reader.GetDictEntryValueRepresentation(entry.Value),
+                    SerializationOptions));
         }
-
-        var entriesOfInterestJObject =
-            new System.Text.Json.Nodes.JsonObject(
-                entriesOfInterest.Select(
-                    dictEntry =>
-                    new KeyValuePair<string, System.Text.Json.Nodes.JsonNode?>(
-                        dictEntry.key,
-                        System.Text.Json.Nodes.JsonNode.Parse(SerializeMemoryReadingNodeToJson(dictEntry.value)))));
 
         return
             new UITreeNode.Bunch(
-                entriesOfInterest: entriesOfInterestJObject);
+                entriesOfInterest: entriesOfInterest);
     }
 
-    static object ReadingFromPythonType_Link(ulong address, LocalMemoryReadingTools memoryReadingTools)
+    static object ReadingFromPythonType_Link(ulong address, TreeReader reader)
     {
-        var pythonObjectTypeName = memoryReadingTools.GetPythonTypeNameFromPythonObjectAddress(address);
+        Span<byte> link = stackalloc byte[0x40];
+        var bytesRead = reader.MemoryReader.ReadBytes(address, link);
+        ulong firstDictReference = 0;
 
-        var linkMemory = memoryReadingTools.memoryReader.ReadBytes(address, 0x40);
+        for (var offset = 0; offset <= bytesRead - sizeof(ulong); offset += sizeof(ulong))
+        {
+            var reference = BinaryPrimitives.ReadUInt64LittleEndian(link[offset..]);
 
-        if (linkMemory is null)
-            return null;
-
-        var linkMemoryAsLongMemory = TransformMemoryContent.AsULongMemory(linkMemory.Value);
-
-        /*
-         * 2024-05-26 observed a reference to a dictionary object at offset 6 * 4 bytes.
-         * */
-
-        var firstDictReference =
-            linkMemoryAsLongMemory
-            .ToArray()
-            .FirstOrDefault(
-                reference =>
-                {
-                    var referencedObjectTypeName =
-                        memoryReadingTools.GetPythonTypeNameFromPythonObjectAddress(reference);
-
-                    return referencedObjectTypeName is "dict";
-                });
+            if (reference is not 0 && reader.GetPythonTypeNameFromPythonObjectAddress(reference) is "dict")
+            {
+                firstDictReference = reference;
+                break;
+            }
+        }
 
         if (firstDictReference is 0)
             return null;
 
         var dictEntries =
-            memoryReadingTools.getDictionaryEntriesWithStringKeys(firstDictReference)
+            reader.GetDictionaryEntriesWithStringKeys(firstDictReference)
             ?.ToImmutableDictionary(
                 keySelector: dictEntry => dictEntry.Key,
-                elementSelector: dictEntry => memoryReadingTools.GetDictEntryValueRepresentation(dictEntry.Value));
+                elementSelector: dictEntry => reader.GetDictEntryValueRepresentation(dictEntry.Value));
 
         return
             new UITreeNode(
                 pythonObjectAddress: address,
-                pythonObjectTypeName: pythonObjectTypeName,
+                pythonObjectTypeName: "Link",
                 dictEntriesOfInterest: dictEntries,
                 otherDictEntriesKeys: null,
                 children: null);
     }
 
 
-    class MemoryReadingCache
-    {
-        IDictionary<ulong, string> PythonTypeNameFromPythonObjectAddress;
-
-        IDictionary<ulong, string> PythonStringValueMaxLength4000;
-
-        IDictionary<ulong, object> DictEntryValueRepresentation;
-
-        public MemoryReadingCache()
-        {
-            PythonTypeNameFromPythonObjectAddress = new Dictionary<ulong, string>();
-            PythonStringValueMaxLength4000 = new Dictionary<ulong, string>();
-            DictEntryValueRepresentation = new Dictionary<ulong, object>();
-        }
-
-        public string GetPythonTypeNameFromPythonObjectAddress(ulong address, Func<ulong, string> getFresh) =>
-            GetFromCacheOrUpdate(PythonTypeNameFromPythonObjectAddress, address, getFresh);
-
-        public string GetPythonStringValueMaxLength4000(ulong address, Func<ulong, string> getFresh) =>
-            GetFromCacheOrUpdate(PythonStringValueMaxLength4000, address, getFresh);
-
-        public object GetDictEntryValueRepresentation(ulong address, Func<ulong, object> getFresh) =>
-            GetFromCacheOrUpdate(DictEntryValueRepresentation, address, getFresh);
-
-        static TValue GetFromCacheOrUpdate<TKey, TValue>(
-            IDictionary<TKey, TValue> cache,
-            TKey key,
-            Func<TKey, TValue> getFresh)
-        {
-            if (cache.TryGetValue(key, out var fromCache))
-                return fromCache;
-
-            var fresh = getFresh(key);
-
-            cache[key] = fresh;
-            return fresh;
-        }
-    }
-
     static public UITreeNode ReadUITreeFromAddress(ulong nodeAddress, IMemoryReader memoryReader, int maxDepth) =>
-        ReadUITreeFromAddress(nodeAddress, memoryReader, maxDepth, null);
+        new TreeReader(memoryReader).ReadNode(nodeAddress, maxDepth);
 
-    static UITreeNode ReadUITreeFromAddress(
-        ulong nodeAddress,
-        IMemoryReader memoryReader,
-        int maxDepth,
-        MemoryReadingCache cache)
+    sealed class TreeReader(IMemoryReader memoryReader)
     {
-        cache ??= new MemoryReadingCache();
+        readonly Dictionary<ulong, string> typeNamesByTypeAddress = [];
 
-        var uiNodeObjectMemory = memoryReader.ReadBytes(nodeAddress, 0x30);
+        readonly Dictionary<ulong, string> typeNamesByObjectAddress = [];
 
-        if (!(0x30 == uiNodeObjectMemory?.Length))
-            return null;
+        readonly Dictionary<ulong, string> keyStrings = [];
 
-        string getPythonTypeNameFromPythonTypeObjectAddress(ulong typeObjectAddress)
+        readonly Dictionary<ulong, object> values = [];
+
+        public IMemoryReader MemoryReader => memoryReader;
+
+        string GetPythonTypeNameFromTypeAddress(ulong typeAddress)
         {
-            var typeObjectMemory = memoryReader.ReadBytes(typeObjectAddress, 0x20);
+            if (typeNamesByTypeAddress.TryGetValue(typeAddress, out var name))
+                return name;
 
-            if (!(typeObjectMemory?.Length == 0x20))
-                return null;
+            Span<byte> header = stackalloc byte[0x20];
 
-            var tp_name = BitConverter.ToUInt64(typeObjectMemory.Value.Span[0x18..]);
-
-            if (memoryReader.ReadBytes(tp_name, 100) is not { } nameBytes)
-                return null;
-
-            // Expect this string to use null-termination
-
-            int? nullTerminationIndex = null;
-
-            for (int i = 0; i < nameBytes.Length; ++i)
+            if (memoryReader.ReadBytes(typeAddress, header) == header.Length)
             {
-                if (nameBytes.Span[i] is 0)
+                var nameAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x18..]);
+                Span<byte> nameBuffer = stackalloc byte[100];
+                var nameLength = memoryReader.ReadBytes(nameAddress, nameBuffer);
+                var terminator = nameBuffer[..nameLength].IndexOf((byte)0);
+
+                if (terminator >= 0)
+                    name = System.Text.Encoding.ASCII.GetString(nameBuffer[..terminator]);
+            }
+
+            typeNamesByTypeAddress[typeAddress] = name;
+            return name;
+        }
+
+        public string GetPythonTypeNameFromPythonObjectAddress(ulong address)
+        {
+            if (typeNamesByObjectAddress.TryGetValue(address, out var name))
+                return name;
+
+            Span<byte> header = stackalloc byte[0x10];
+
+            if (memoryReader.ReadBytes(address, header) == header.Length)
+                name = GetPythonTypeNameFromTypeAddress(BinaryPrimitives.ReadUInt64LittleEndian(header[8..]));
+
+            typeNamesByObjectAddress[address] = name;
+            return name;
+        }
+
+        string ReadKeyString(ulong address)
+        {
+            if (!keyStrings.TryGetValue(address, out var key))
+            {
+                key = ReadPythonStringValue(address, memoryReader, 4000);
+                keyStrings[address] = key;
+            }
+
+            return key;
+        }
+
+        List<(ulong key, ulong value)> ReadDictionaryEntries(ulong address)
+        {
+            // CPython 2 dictobject.h: ma_mask is the slot count minus one; each slot is (hash, key, value).
+            Span<byte> header = stackalloc byte[0x30];
+
+            if (memoryReader.ReadBytes(address, header) != header.Length)
+                return null;
+
+            var mask = BinaryPrimitives.ReadUInt64LittleEndian(header[0x20..]);
+
+            if (mask >= 10_000)
+                return null;
+
+            var tableAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x28..]);
+            const int slotSize = 3 * sizeof(ulong);
+            var tableSize = ((int)mask + 1) * slotSize;
+            byte[] rented = null;
+
+            Span<byte> table =
+                tableSize <= 512
+                ?
+                stackalloc byte[tableSize]
+                :
+                (rented = ArrayPool<byte>.Shared.Rent(tableSize)).AsSpan(0, tableSize);
+
+            try
+            {
+                if (memoryReader.ReadBytes(tableAddress, table) != tableSize)
+                    return null;
+
+                var entries = new List<(ulong key, ulong value)>();
+
+                for (var offset = 0; offset < tableSize; offset += slotSize)
                 {
-                    nullTerminationIndex = i;
-                    break;
+                    var key = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 8)..]);
+                    var value = BinaryPrimitives.ReadUInt64LittleEndian(table[(offset + 16)..]);
+
+                    if (key != 0 && value != 0)
+                        entries.Add((key, value));
+                }
+
+                return entries;
+            }
+            finally
+            {
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+
+        public IImmutableDictionary<string, ulong> GetDictionaryEntriesWithStringKeys(ulong address)
+        {
+            var entries = ReadDictionaryEntries(address);
+
+            if (entries is null)
+                return null;
+
+            var result = ImmutableDictionary.CreateBuilder<string, ulong>();
+
+            foreach (var (key, value) in entries)
+                result[ReadKeyString(key)] = value;
+
+            return result.ToImmutable();
+        }
+
+        public object GetDictEntryValueRepresentation(ulong address)
+        {
+            if (values.TryGetValue(address, out var value))
+                return value;
+
+            var typeName = GetPythonTypeNameFromPythonObjectAddress(address);
+
+            value =
+                typeName switch
+                {
+                    "str" => ReadPythonStringValue(address, memoryReader, 0x1000),
+                    "unicode" => ReadingFromPythonType_unicode(address, memoryReader),
+                    "int" => ReadingFromPythonType_int(address, memoryReader),
+                    "bool" => ReadingFromPythonType_bool(address, memoryReader),
+                    "float" => ReadPythonFloatObjectValue(address, memoryReader),
+                    "PyColor" => ReadingFromPythonType_PyColor(address, this),
+                    "Bunch" => ReadingFromPythonType_Bunch(address, this),
+                    "Link" => ReadingFromPythonType_Link(address, this),
+
+                    _ =>
+                    new UITreeNode.DictEntryValueGenericRepresentation(address, typeName)
+                };
+
+            values[address] = value;
+            return value;
+        }
+
+        public UITreeNode ReadNode(ulong nodeAddress, int maxDepth)
+        {
+            Span<byte> header = stackalloc byte[0x30];
+
+            if (memoryReader.ReadBytes(nodeAddress, header) != header.Length)
+                return null;
+
+            var typeName = GetPythonTypeNameFromTypeAddress(BinaryPrimitives.ReadUInt64LittleEndian(header[8..]));
+
+            if (string.IsNullOrEmpty(typeName))
+                return null;
+
+            var entries = ReadDictionaryEntries(BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]));
+
+            if (entries is null)
+                return null;
+
+            var entriesOfInterest = new Dictionary<string, object>();
+            List<string> otherKeys = null;
+            ulong childrenAddress = 0;
+
+            foreach (var (key, value) in entries)
+            {
+                if (GetPythonTypeNameFromPythonObjectAddress(key) is not "str")
+                    continue;
+
+                var keyString = ReadKeyString(key);
+
+                if (!DictEntriesOfInterestKeys.Contains(keyString))
+                {
+                    (otherKeys ??= []).Add(keyString);
+                    continue;
+                }
+
+                var representation = GetDictEntryValueRepresentation(value);
+
+                if (representation is UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                    continue;
+
+                if (keyString is "children")
+                    childrenAddress = value;
+
+                entriesOfInterest[keyString] = representation;
+            }
+
+            if (entriesOfInterest.TryGetValue("_display", out var display) && display is false)
+                return null;
+
+            return
+                new UITreeNode(
+                    pythonObjectAddress: nodeAddress,
+                    pythonObjectTypeName: typeName,
+                    dictEntriesOfInterest: entriesOfInterest,
+                    otherDictEntriesKeys: otherKeys?.ToArray() ?? [],
+                    children: maxDepth > 0 && childrenAddress != 0 ? ReadChildren(childrenAddress, maxDepth - 1) : null);
+        }
+
+        ulong ReadChildrenObjectsAddress(ulong wrapperAddress)
+        {
+            Span<byte> header = stackalloc byte[0x18];
+
+            if (memoryReader.ReadBytes(wrapperAddress, header) != header.Length)
+                return 0;
+
+            var entries = ReadDictionaryEntries(BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]));
+
+            if (entries is not null)
+            {
+                foreach (var (key, value) in entries)
+                {
+                    if (GetPythonTypeNameFromPythonObjectAddress(key) is "str" &&
+                        ReadKeyString(key) is "_childrenObjects")
+                    {
+                        return value;
+                    }
                 }
             }
 
-            if (!nullTerminationIndex.HasValue)
+            return 0;
+        }
+
+        UITreeNode[] ReadChildren(ulong wrapperAddress, int childDepth)
+        {
+            var listAddress = ReadChildrenObjectsAddress(wrapperAddress);
+
+            if (listAddress != 0 && GetPythonTypeNameFromPythonObjectAddress(listAddress) is "PyChildrenList")
+                listAddress = ReadChildrenObjectsAddress(listAddress);
+
+            Span<byte> header = stackalloc byte[0x20];
+
+            if (listAddress == 0 || memoryReader.ReadBytes(listAddress, header) != header.Length)
                 return null;
 
-            return System.Text.Encoding.ASCII.GetString(nameBytes.Span[..nullTerminationIndex.Value]);
-        }
+            // CPython 2 listobject.h: ob_size and ob_item.
+            var count = BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]);
 
-        string getPythonTypeNameFromPythonObjectAddress(ulong objectAddress)
-        {
-            return
-                cache.GetPythonTypeNameFromPythonObjectAddress(
-                    objectAddress,
-                    objectAddress =>
-                    {
-                        var objectMemory = memoryReader.ReadBytes(objectAddress, 0x10);
-
-                        if (!(objectMemory?.Length == 0x10))
-                            return null;
-
-                        return
-                            getPythonTypeNameFromPythonTypeObjectAddress(
-                                BitConverter.ToUInt64(objectMemory.Value.Span[8..]));
-                    });
-        }
-
-        string readPythonStringValueMaxLength4000(ulong strObjectAddress)
-        {
-            return
-                cache.GetPythonStringValueMaxLength4000(
-                    strObjectAddress,
-                    strObjectAddress => ReadPythonStringValue(strObjectAddress, memoryReader, 4000));
-        }
-
-        PyDictEntry[] ReadActiveDictionaryEntriesFromDictionaryAddress(ulong dictionaryAddress)
-        {
-            /*
-            Sources:
-            https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/dictobject.h
-            https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Objects/dictobject.c
-            */
-
-            var dictMemory = memoryReader.ReadBytes(dictionaryAddress, 0x30);
-
-            //  Console.WriteLine($"dictMemory is {(dictMemory is null ? "not " : "")}ok for 0x{dictionaryAddress:X}");
-
-            if (!(dictMemory?.Length == 0x30))
+            if (count > 4000)
                 return null;
 
-            var dictMemoryAsLongMemory = TransformMemoryContent.AsULongMemory(dictMemory.Value);
+            if (count == 0)
+                return [];
 
-            //  var dictTypeName = getPythonTypeNameFromObjectAddress(dictionaryAddress);
+            var itemsAddress = BinaryPrimitives.ReadUInt64LittleEndian(header[0x18..]);
+            var itemsSize = (int)count * sizeof(ulong);
+            byte[] rented = null;
 
-            //  Console.WriteLine($"Type name for dictionary 0x{dictionaryAddress:X} is '{dictTypeName}'.");
+            Span<byte> items =
+                itemsSize <= 512
+                ?
+                stackalloc byte[itemsSize]
+                :
+                (rented = ArrayPool<byte>.Shared.Rent(itemsSize)).AsSpan(0, itemsSize);
 
-            //  https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/dictobject.h#L60-L89
-
-            var ma_fill = dictMemoryAsLongMemory.Span[2];
-            var ma_used = dictMemoryAsLongMemory.Span[3];
-            var ma_mask = dictMemoryAsLongMemory.Span[4];
-            var ma_table = dictMemoryAsLongMemory.Span[5];
-
-            //  Console.WriteLine($"Details for dictionary 0x{dictionaryAddress:X}: type_name = '{dictTypeName}' ma_mask = 0x{ma_mask:X}, ma_table = 0x{ma_table:X}.");
-
-            var numberOfSlots = (int)ma_mask + 1;
-
-            if (numberOfSlots < 0 || 10_000 < numberOfSlots)
+            try
             {
-                //  Avoid stalling the whole reading process when a single dictionary contains garbage.
-                return null;
-            }
-
-            var slotsMemorySize = numberOfSlots * 8 * 3;
-
-            var slotsMemory = memoryReader.ReadBytes(ma_table, slotsMemorySize);
-
-            //  Console.WriteLine($"slotsMemory (0x{ma_table:X}) has length of {slotsMemory?.Length} and is {(slotsMemory?.Length == slotsMemorySize ? "" : "not ")}ok for 0x{dictionaryAddress:X}");
-
-            if (!(slotsMemory?.Length == slotsMemorySize))
-                return null;
-
-            var slotsMemoryAsLongMemory = TransformMemoryContent.AsULongMemory(slotsMemory.Value);
-
-            var entries = new List<PyDictEntry>();
-
-            for (var slotIndex = 0; slotIndex < numberOfSlots; ++slotIndex)
-            {
-                var hash = slotsMemoryAsLongMemory.Span[slotIndex * 3];
-                var key = slotsMemoryAsLongMemory.Span[slotIndex * 3 + 1];
-                var value = slotsMemoryAsLongMemory.Span[slotIndex * 3 + 2];
-
-                if (key == 0 || value == 0)
-                    continue;
-
-                entries.Add(new PyDictEntry { hash = hash, key = key, value = value });
-            }
-
-            return [.. entries];
-        }
-
-        IImmutableDictionary<string, ulong> GetDictionaryEntriesWithStringKeys(ulong dictionaryObjectAddress)
-        {
-            var dictionaryEntries = ReadActiveDictionaryEntriesFromDictionaryAddress(dictionaryObjectAddress);
-
-            if (dictionaryEntries is null)
-                return null;
-
-            return
-                dictionaryEntries
-                .Select(entry => new { key = readPythonStringValueMaxLength4000(entry.key), value = entry.value })
-                .Aggregate(
-                    seed: ImmutableDictionary<string, ulong>.Empty,
-                    func: (dict, entry) => dict.SetItem(entry.key, entry.value));
-        }
-
-        var localMemoryReadingTools =
-            new LocalMemoryReadingTools
-            {
-                memoryReader = memoryReader,
-                getDictionaryEntriesWithStringKeys = GetDictionaryEntriesWithStringKeys,
-                GetPythonTypeNameFromPythonObjectAddress = getPythonTypeNameFromPythonObjectAddress,
-            };
-
-        var pythonObjectTypeName = getPythonTypeNameFromPythonObjectAddress(nodeAddress);
-
-        if (!(0 < pythonObjectTypeName?.Length))
-            return null;
-
-        var dictAddress = BitConverter.ToUInt64(uiNodeObjectMemory.Value.Span[0x10..]);
-
-        var dictionaryEntries = ReadActiveDictionaryEntriesFromDictionaryAddress(dictAddress);
-
-        if (dictionaryEntries is null)
-            return null;
-
-        var dictEntriesOfInterest = new List<UITreeNode.DictEntry>();
-
-        var otherDictEntriesKeys = new List<string>();
-
-        object GetDictEntryValueRepresentation(ulong valueOjectAddress)
-        {
-            return
-                cache.GetDictEntryValueRepresentation(
-                    valueOjectAddress,
-                    valueOjectAddress =>
-                    {
-                        var value_pythonTypeName = getPythonTypeNameFromPythonObjectAddress(valueOjectAddress);
-
-                        var genericRepresentation =
-                            new UITreeNode.DictEntryValueGenericRepresentation(
-                                address: valueOjectAddress,
-                                pythonObjectTypeName: value_pythonTypeName);
-
-                        if (value_pythonTypeName is null)
-                            return genericRepresentation;
-
-                        specializedReadingFromPythonType.TryGetValue(
-                            value_pythonTypeName,
-                            out var specializedRepresentation);
-
-                        if (specializedRepresentation is null)
-                            return genericRepresentation;
-
-                        return specializedRepresentation(genericRepresentation.address, localMemoryReadingTools);
-                    });
-        }
-
-        localMemoryReadingTools.GetDictEntryValueRepresentation = GetDictEntryValueRepresentation;
-
-        foreach (var dictionaryEntry in dictionaryEntries)
-        {
-            var keyObject_type_name = getPythonTypeNameFromPythonObjectAddress(dictionaryEntry.key);
-
-            //  Console.WriteLine($"Dict entry type name is '{keyObject_type_name}'");
-
-            if (keyObject_type_name is not "str")
-                continue;
-
-            var keyString = readPythonStringValueMaxLength4000(dictionaryEntry.key);
-
-            if (!DictEntriesOfInterestKeys.Contains(keyString))
-            {
-                otherDictEntriesKeys.Add(keyString);
-                continue;
-            }
-
-            dictEntriesOfInterest.Add(
-                new UITreeNode.DictEntry(
-                    key: keyString,
-                    value: GetDictEntryValueRepresentation(dictionaryEntry.value)));
-        }
-
-        {
-            var _displayDictEntry = dictEntriesOfInterest.FirstOrDefault(entry => entry.key is "_display");
-
-            if (_displayDictEntry is not null && (_displayDictEntry.value is bool displayAsBool))
-            {
-                if (!displayAsBool)
-                    return null;
-            }
-        }
-
-        UITreeNode[] ReadChildren()
-        {
-            if (maxDepth < 1)
-                return null;
-
-            //  https://github.com/Arcitectus/Sanderling/blob/b07769fb4283e401836d050870121780f5f37910/guide/image/2015-01.eve-online-python-ui-tree-structure.png
-
-            var childrenDictEntry =
-                dictEntriesOfInterest.FirstOrDefault(entry => entry.key is "children");
-
-            if (childrenDictEntry is null)
-                return null;
-
-            var childrenEntryObjectAddress =
-                ((UITreeNode.DictEntryValueGenericRepresentation)childrenDictEntry.value).address;
-
-            //  Console.WriteLine($"'children' dict entry of 0x{nodeAddress:X} points to 0x{childrenEntryObjectAddress:X}.");
-
-            var pyChildrenListMemory = memoryReader.ReadBytes(childrenEntryObjectAddress, 0x18);
-
-            if (!(pyChildrenListMemory?.Length == 0x18))
-                return null;
-
-            var pyChildrenDictAddress = BitConverter.ToUInt64(pyChildrenListMemory.Value.Span[0x10..]);
-
-            var pyChildrenDictEntries = ReadActiveDictionaryEntriesFromDictionaryAddress(pyChildrenDictAddress);
-
-            //  Console.WriteLine($"Found {(pyChildrenDictEntries is null ? "no" : "some")} children dictionary entries for 0x{nodeAddress:X}");
-
-            if (pyChildrenDictEntries is null)
-                return null;
-
-            var childrenEntry =
-                pyChildrenDictEntries
-                .FirstOrDefault(
-                    dictionaryEntry =>
-                    {
-                        if (getPythonTypeNameFromPythonObjectAddress(dictionaryEntry.key) is not "str")
-                            return false;
-
-                        var keyString = readPythonStringValueMaxLength4000(dictionaryEntry.key);
-
-                        return keyString is "_childrenObjects";
-                    });
-
-            //  Console.WriteLine($"Found {(childrenEntry.value == 0 ? "no" : "a")} dictionary entry for children of 0x{nodeAddress:X}");
-
-            if (childrenEntry.value is 0)
-                return null;
-
-            if (getPythonTypeNameFromPythonObjectAddress(childrenEntry.value).Equals("PyChildrenList"))
-            {
-                pyChildrenListMemory = memoryReader.ReadBytes(childrenEntry.value, 0x18);
-
-                if (!(pyChildrenListMemory?.Length == 0x18))
+                if (memoryReader.ReadBytes(itemsAddress, items) != itemsSize)
                     return null;
 
-                pyChildrenDictAddress = BitConverter.ToUInt64(pyChildrenListMemory.Value.Span[0x10..]);
+                var children = new UITreeNode[(int)count];
+                var childrenRead = 0;
 
-                pyChildrenDictEntries = ReadActiveDictionaryEntriesFromDictionaryAddress(pyChildrenDictAddress);
+                for (var offset = 0; offset < itemsSize; offset += sizeof(ulong))
+                {
+                    var childAddress = BinaryPrimitives.ReadUInt64LittleEndian(items[offset..]);
+                    var child = ReadNode(childAddress, childDepth);
 
-                if (pyChildrenDictEntries is null)
-                    return null;
+                    if (child is not null)
+                        children[childrenRead++] = child;
+                }
 
-                childrenEntry =
-                    pyChildrenDictEntries
-                    .FirstOrDefault(
-                        dictionaryEntry =>
-                        {
-                            if (getPythonTypeNameFromPythonObjectAddress(dictionaryEntry.key) is not "str")
-                                return false;
+                if (childrenRead != children.Length)
+                    Array.Resize(ref children, childrenRead);
 
-                            var keyString = readPythonStringValueMaxLength4000(dictionaryEntry.key);
-
-                            return keyString is "_childrenObjects";
-                        });
+                return children;
             }
-
-            var pythonListObjectMemory = memoryReader.ReadBytes(childrenEntry.value, 0x20);
-
-            if (!(pythonListObjectMemory?.Length == 0x20))
-                return null;
-
-            //  https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/listobject.h
-
-            var list_ob_size = BitConverter.ToUInt64(pythonListObjectMemory.Value.Span[0x10..]);
-
-            if (4000 < list_ob_size)
-                return null;
-
-            var listEntriesSize = (int)list_ob_size * 8;
-
-            var list_ob_item = BitConverter.ToUInt64(pythonListObjectMemory.Value.Span[0x18..]);
-
-            var listEntriesMemory = memoryReader.ReadBytes(list_ob_item, listEntriesSize);
-
-            if (!(listEntriesMemory?.Length == listEntriesSize))
-                return null;
-
-            var listEntries = TransformMemoryContent.AsULongMemory(listEntriesMemory.Value);
-
-            //  Console.WriteLine($"Found {listEntries.Length} children entries for 0x{nodeAddress:X}: " + String.Join(", ", listEntries.Select(childAddress => $"0x{childAddress:X}").ToArray()));
-
-            var childrenNodesBuffer = new UITreeNode[listEntries.Length];
-
-            for (int i = 0; i < listEntries.Length; ++i)
+            finally
             {
-                var childAddress = listEntries.Span[i];
-
-                var childNode =
-                    ReadUITreeFromAddress(childAddress, memoryReader, maxDepth - 1, cache);
-
-                childrenNodesBuffer[i] = childNode;
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
             }
-
-            return childrenNodesBuffer;
         }
-
-        var dictEntriesOfInterestDict = new Dictionary<string, object>();
-
-        for (var i = 0; i < dictEntriesOfInterest.Count; ++i)
-        {
-            var entry = dictEntriesOfInterest[i];
-
-            if (entry.value is UITreeNode.DictEntryValueGenericRepresentation entryValue &&
-                entryValue.pythonObjectTypeName is "NoneType")
-            {
-                continue;
-            }
-
-            dictEntriesOfInterestDict[entry.key] = entry.value;
-        }
-
-        return
-            new UITreeNode(
-                pythonObjectAddress: nodeAddress,
-                pythonObjectTypeName: pythonObjectTypeName,
-                dictEntriesOfInterest: dictEntriesOfInterestDict,
-                otherDictEntriesKeys: [.. otherDictEntriesKeys],
-                children: ReadChildren()?.Where(child => child is not null)?.ToArray());
     }
 
     static string ReadPythonStringValue(ulong stringObjectAddress, IMemoryReader memoryReader, int maxLength)
     {
         //  https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/stringobject.h
 
-        var stringObjectMemory = memoryReader.ReadBytes(stringObjectAddress, 0x20);
+        Span<byte> header = stackalloc byte[0x20];
 
-        if (!(stringObjectMemory?.Length == 0x20))
+        if (memoryReader.ReadBytes(stringObjectAddress, header) != header.Length)
             return "Failed to read string object memory.";
 
-        var stringObject_ob_size = BitConverter.ToUInt64(stringObjectMemory.Value.Span[0x10..]);
+        var size = BinaryPrimitives.ReadUInt64LittleEndian(header[0x10..]);
 
-        if (0 < maxLength && maxLength < (int)stringObject_ob_size || int.MaxValue < stringObject_ob_size)
+        if (size > (ulong)maxLength)
             return "String too long.";
 
-        var stringBytes = memoryReader.ReadBytes(stringObjectAddress + 8 * 4, (int)stringObject_ob_size);
+        return ReadStringBytes(memoryReader, stringObjectAddress + 0x20, (int)size, System.Text.Encoding.ASCII);
+    }
 
-        if (!(stringBytes?.Length == (int)stringObject_ob_size))
-            return "Failed to read string bytes.";
+    static string ReadStringBytes(IMemoryReader memoryReader, ulong address, int size, System.Text.Encoding encoding)
+    {
+        if (size == 0)
+            return string.Empty;
 
-        return System.Text.Encoding.ASCII.GetString(stringBytes.Value.Span);
+        byte[] rented = null;
+
+        Span<byte> bytes =
+            size <= 512
+            ?
+            stackalloc byte[size]
+            :
+            (rented = ArrayPool<byte>.Shared.Rent(size)).AsSpan(0, size);
+
+        try
+        {
+            return
+                memoryReader.ReadBytes(address, bytes) == size
+                ?
+                encoding.GetString(bytes)
+                :
+                "Failed to read string bytes.";
+        }
+        finally
+        {
+            if (rented is not null)
+                ArrayPool<byte>.Shared.Return(rented);
+        }
     }
 
     static double? ReadPythonFloatObjectValue(ulong floatObjectAddress, IMemoryReader memoryReader)
     {
         //  https://github.com/python/cpython/blob/362ede2232107fc54d406bb9de7711ff7574e1d4/Include/floatobject.h
 
-        var pythonObjectMemory = memoryReader.ReadBytes(floatObjectAddress, 0x20);
+        Span<byte> header = stackalloc byte[0x20];
 
-        if (pythonObjectMemory?.Length is not 0x20)
+        if (memoryReader.ReadBytes(floatObjectAddress, header) != header.Length)
             return null;
 
-        return BitConverter.ToDouble(pythonObjectMemory.Value.Span[0x10..]);
+        return BinaryPrimitives.ReadDoubleLittleEndian(header[0x10..]);
     }
 
     static readonly System.Text.Json.JsonSerializerOptions SerializationOptions = MemoryReadingJsonSerializerOptions;

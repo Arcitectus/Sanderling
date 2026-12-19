@@ -635,9 +635,3 @@ public record UITreeNode(
                 children: children?.Select(child => child?.WithOtherDictEntriesRemoved()).ToArray());
     }
 }
-
-static class TransformMemoryContent
-{
-    static public ReadOnlyMemory<ulong> AsULongMemory(ReadOnlyMemory<byte> byteMemory) =>
-        MemoryMarshal.Cast<byte, ulong>(byteMemory.Span).ToArray();
-}

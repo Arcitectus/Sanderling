@@ -40,6 +40,18 @@ If you find the timing too tricky with the command-line interface or want to exp
 
 ![Button to export EVE Online memory reading from event in a bot session](./../../guide/image/2022-10-25-eve-online-botlab-devtools-export-memory-reading-from-event-button.png)
 
+## Memory reading tests
+
+From the repository root, run the .NET 10 regression suite on Linux or Windows:
+
+```sh
+dotnet test --solution implement/read-memory-64-bit/Sanderling.slnx --configuration Release
+```
+
+The tests feed byte-array memory regions into the same parser used for live reads. They do not need EVE Online, a recorded process sample, or Windows APIs. Live process reads and screenshot capture still require Windows; `read-memory-eve-online --source-file` can read an existing sample on Linux.
+
+The UI-root search scans each region in bounded, overlapping chunks using one reusable buffer. The parser reads directly into scratch buffers and caches decoded type names for the duration of a single tree read.
+
 ## Sources
 
 + Discussion of the approach to read the UI Tree from the EVE Online client process. (Artifacts for 32-bit back then):

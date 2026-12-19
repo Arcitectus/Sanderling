@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        environment: [windows-2022]
+        environment: [ubuntu-24.04, windows-2022]
         include:
           - environment: windows-2022
             publish-runtime-id: win-x64
@@ -20,9 +20,9 @@ jobs:
       run: |
         git config --global core.autocrlf false
 
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
 
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/setup-dotnet@v6
       with:
         dotnet-version: '10.0.x'
         dotnet-quality: 'ga'
@@ -33,24 +33,28 @@ jobs:
     - name: Clean package cache as a temporary workaround for https://github.com/actions/setup-dotnet/issues/155
       run: dotnet clean ./implement/read-memory-64-bit/read-memory-64-bit.csproj && dotnet nuget locals all --clear
 
-    - name: Run tests with dotnet test
-      run: dotnet test ./implement/read-memory-64-bit/read-memory-64-bit.csproj --logger trx
+    - name: Run memory reader regression tests
+      run: dotnet test --solution ./implement/read-memory-64-bit/Sanderling.slnx --configuration Release -- --report-trx
 
     - name: dotnet publish - self contained single file executable
+      if: runner.os == 'Windows'
       env:
         PUBLISH_RUNTIME_ID: ${{ matrix.publish-runtime-id }}
       run: dotnet publish -c Release -r ${{ env.PUBLISH_RUNTIME_ID }} --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:IncludeAllContentForSelfExtract=true -p:PublishReadyToRun=true -p:PublishReadyToRunShowWarnings=true  --output ./publish  ./implement/read-memory-64-bit/read-memory-64-bit.csproj
 
     - name: Publish artifacts - self contained single file executable
+      if: runner.os == 'Windows'
       uses: actions/upload-artifact@v4
       with:
         name: read-memory-64-bit-self-contained-single-file-exe-${{github.sha}}-${{ matrix.publish-runtime-id }}
         path: ./publish
 
     - name: dotnet publish - separate assemblies
+      if: runner.os == 'Windows'
       run: dotnet publish -c Release ./implement/read-memory-64-bit/read-memory-64-bit.csproj --output ./publish-separate-assemblies
 
     - name: Publish artifacts - separate assemblies
+      if: runner.os == 'Windows'
       uses: actions/upload-artifact@v4
       with:
         name: read-memory-64-bit-separate-assemblies-${{github.sha}}-${{ matrix.publish-runtime-id }}

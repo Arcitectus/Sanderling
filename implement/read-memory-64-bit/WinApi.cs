@@ -1,3 +1,4 @@
+using Microsoft.Win32.SafeHandles;
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -8,6 +9,8 @@ namespace read_memory_64_bit;
 static public class WinApi
 {
     internal const int ErrorInvalidParameter = 87;
+
+    internal const int ErrorPartialCopy = 299;
 
     internal const uint StillActive = 259;
 
@@ -38,6 +41,14 @@ static public class WinApi
         byte[] lpBuffer,
         UIntPtr nSize,
         ref UIntPtr lpNumberOfBytesRead);
+
+    [DllImport("kernel32.dll", EntryPoint = "ReadProcessMemory", SetLastError = true)]
+    internal static extern unsafe bool ReadProcessMemoryIntoBuffer(
+        SafeProcessHandle hProcess,
+        ulong lpBaseAddress,
+        byte* lpBuffer,
+        nuint nSize,
+        out nuint lpNumberOfBytesRead);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     static public extern bool CloseHandle(IntPtr hHandle);
