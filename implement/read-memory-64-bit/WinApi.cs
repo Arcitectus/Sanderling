@@ -12,7 +12,7 @@ static public class WinApi
     internal const uint StillActive = 259;
 
     internal static string FormatError(int errorCode) =>
-        errorCode == 0
+        errorCode is 0
         ?
         "Win32 error 0 (no extended error was reported)"
         :

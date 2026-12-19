@@ -17,8 +17,10 @@ public class ProcessSample
         var screenshotEntriesCandidates =
             new[]
             {
-                (filePath: ImmutableList.Create("begin-main-window-client-area.bmp"), content: beginMainWindowClientAreaScreenshotBmp),
-                (filePath: ImmutableList.Create("end-main-window-client-area.bmp"), content: endMainWindowClientAreaScreenshotBmp),
+                (filePath: ImmutableList.Create("begin-main-window-client-area.bmp"),
+                content: beginMainWindowClientAreaScreenshotBmp),
+                (filePath: ImmutableList.Create("end-main-window-client-area.bmp"),
+                content: endMainWindowClientAreaScreenshotBmp),
             };
 
         var screenshotEntries =

@@ -178,7 +178,9 @@ class Program
 
                         if (processId.HasValue && !OperatingSystem.IsWindows())
                         {
-                            Console.Error.WriteLine("Reading from a live process requires Windows. Use --source-file to read from a sample.");
+                            Console.Error.WriteLine(
+                                "Reading from a live process requires Windows. Use --source-file to read from a sample.");
+
                             return 1;
                         }
 
