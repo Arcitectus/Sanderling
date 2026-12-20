@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 
 namespace read_memory_64_bit;
@@ -17,38 +19,30 @@ public class ProcessSample
         var screenshotEntriesCandidates =
             new[]
             {
-                (filePath: ImmutableList.Create("begin-main-window-client-area.bmp"),
+                (name: "begin-main-window-client-area.bmp",
                 content: beginMainWindowClientAreaScreenshotBmp),
-                (filePath: ImmutableList.Create("end-main-window-client-area.bmp"),
+                (name: "end-main-window-client-area.bmp",
                 content: endMainWindowClientAreaScreenshotBmp),
             };
 
         var screenshotEntries =
             screenshotEntriesCandidates
             .Where(filePathAndContent => filePathAndContent.content is not null)
-            .Select(
-                filePathAndContent => new KeyValuePair<IImmutableList<string>, byte[]>(
-                    filePathAndContent.filePath,
-                    filePathAndContent.content))
-            .ToArray();
+            .Select(entry => (entry.name, content: new ReadOnlyMemory<byte>(entry.content)));
 
         var zipArchiveEntries =
-            memoryRegions.ToImmutableDictionary(
-                region => (IImmutableList<string>)(["Process", "Memory", $"0x{region.baseAddress:X}"]),
-                region => region.content.Value.ToArray())
-            .Add(
-                new[] { "copy-memory-log" }.ToImmutableList(),
-                System.Text.Encoding.UTF8.GetBytes(string.Join("\n", logEntries)))
-            .AddRange(screenshotEntries);
+            memoryRegions
+            .Select(region => (name: $"Process/Memory/0x{region.baseAddress:X}", content: region.content.Value))
+            .Append(("copy-memory-log", System.Text.Encoding.UTF8.GetBytes(string.Join("\n", logEntries))))
+            .Concat(screenshotEntries);
 
-        return Pine.ZipArchive.ZipArchiveFromEntries(zipArchiveEntries);
+        return Pine.Core.Files.ZipArchive.ZipArchiveFromFiles(zipArchiveEntries);
     }
 
     static public (IImmutableList<SampleMemoryRegion> memoryRegions, IImmutableList<string> copyMemoryLog) ProcessSampleFromZipArchive(
         byte[] sampleFile)
     {
-        var files =
-            Pine.ZipArchive.EntriesFromZipArchive(sampleFile);
+        var files = ReadZipEntries(sampleFile);
 
         IEnumerable<(IImmutableList<string> filePath, byte[] fileContent)> GetFilesInDirectory(
             IImmutableList<string> directory)
@@ -84,6 +78,29 @@ public class ProcessSample
                 }).ToImmutableList();
 
         return (memoryRegions, null);
+    }
+
+    static IEnumerable<(string name, byte[] content)> ReadZipEntries(byte[] sampleFile)
+    {
+        // Read directly from the sample buffer rather than copying the whole ZIP.
+        using var archive = new ZipArchive(new MemoryStream(sampleFile), ZipArchiveMode.Read);
+
+        foreach (var entry in archive.Entries)
+        {
+            using var entryStream = entry.Open();
+            using var memoryStream = new MemoryStream();
+            entryStream.CopyTo(memoryStream);
+
+            var content = memoryStream.ToArray();
+
+            if (content.LongLength != entry.Length)
+            {
+                throw new InvalidDataException(
+                    $"Error trying to read entry '{entry.FullName}': got {content.LongLength} bytes instead of {entry.Length}.");
+            }
+
+            yield return (entry.FullName, content);
+        }
     }
 }
 

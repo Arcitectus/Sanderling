@@ -3,7 +3,7 @@ module Platform.WebService exposing (..)
 {-| This module contains the types describing the Pine / Elm web service platform.
 To build a web service app in Elm, copy this module file into your project and add a declaration with the name `webServiceMain` to an Elm module.
 
-For the latest version of the documentation, see <https://pine-vm.org>
+For documentation, see <https://github.com/pine-vm/pine/blob/v0.6.1/guide/how-to-configure-and-deploy-an-elm-backend-app.md#backendmain-elm-module>
 
 -}
 

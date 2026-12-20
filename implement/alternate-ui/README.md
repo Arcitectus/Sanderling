@@ -37,81 +37,19 @@ Developers use the parsing library to make ratting, mining, and mission running 
 
 Using the Pine runtime, we can run the alternative UI directly from the source code, loading directly from GitHub or a copy on the local file system.
 
-Download the zip archive from <https://github.com/pine-vm/pine/releases/download/v0.5.9/pine-separate-assemblies-c7f75a389ead22868d305c67016c8cf36bc3495e-win-x64.zip> and extract it.
-
-The extracted files contain the `pine` tool for running Elm programs like the alternate UI.
+Download `pine-bin-v0.6.1-win-x64.zip` from the [Pine 0.6.1 release](https://github.com/pine-vm/pine/releases/tag/v0.6.1) and extract it. It contains `pine.exe` and does not require a separate .NET runtime installation.
 
 ## Usage
 
-To start the software:
+In PowerShell, run the following command from `implement/alternate-ui`, replacing the path to `pine.exe` with the path where you extracted it:
 
-+ Start PowerShell.
-+ Run the `pine.exe` file from the zip archive you downloaded in the setup section. You can do this by navigating to the folder where you extracted the zip archive and then running the command `.\pine.exe`.
-
-You then might see an error message like this:
-
-```txt
-You must install or update .NET to run this application.
-
-App: C:\Users\Shadow\Downloads\pine-separate-assemblies-888533a4202c45996ea9fc8563620eb628ca2768-win-x64\pine.exe
-Architecture: x64
-Framework: 'Microsoft.NETCore.App', version '9.0.0' (x64)
-.NET location: C:\Program Files\dotnet\
-
-The following frameworks were found:
-  3.1.18 at [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
-  6.0.3 at [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
-  7.0.9 at [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
-
-Learn about framework resolution:
-https://aka.ms/dotnet/app-launch-failed
-
-To install missing framework, download:
-https://aka.ms/dotnet-core-applaunch?framework=Microsoft.NETCore.App&framework_version=9.0.0&arch=x64&rid=win10-x64
+```powershell
+& "C:\path\to\pine.exe" run-server --public-urls="http://*:80" --deploy=./source/
 ```
 
-To resolve this issue, install the .NET runtime version 9.X.X You can find the download link at <https://dotnet.microsoft.com/download/dotnet/9.0>
+To load the app from GitHub instead, pass the URL of the [`implement/alternate-ui/source` directory](https://github.com/Arcitectus/Sanderling/tree/2195ec5a32235970c041538f2c11f2bdb5bbf152/implement/alternate-ui/source) to `--deploy`.
 
-+ In the next command, we use the `pine.exe` file we got from the zip archive in the setup section. Below is an example of the complete command; you only need to replace the file path to the executable file:
-
-```txt
-."C:\replace-this-the-path-on-your-system\pine.exe"  run-server  --public-urls="http://*:80"  --deploy=https://github.com/Arcitectus/Sanderling/tree/f417f147520a89b1c522fe8dcdd63c77a1d338a1/implement/alternate-ui/source
-```
-
-+ The command starts a web server and the shell window will display an output like this:
-
-```txt
-I got no path to a persistent store for the process. This process will not be persisted!
-Loading app config to deploy...
-This path looks like a URL into a remote git repository. Trying to load from there...
-This path points to commit f417f147520a89b1c522fe8dcdd63c77a1d338a1
-Loaded source composition ac0ea3b254b5575ec79d843886e42f5050b65a4efeaccaa3e94b5e1ded7bc083 from 'https://github.com/Arcitectus/Sanderling/tree/f417f147520a89b1c522fe8dcdd63c77a1d338a1/implement/alternate-ui/source'.
-Starting web server with admin interface...
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Begin to build the process live representation.
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Begin to restore the process state.
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Found 1 composition log records to use for restore.
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Restored the process state in 0 seconds.
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Completed building the process live representation.
-info: ElmTime.Platform.WebService.PublicAppState[0]
-      I did not find 'letsEncryptOptions' in the configuration. I continue without Let's Encrypt.
-info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://[::]:80
-info: Microsoft.Hosting.Lifetime[0]
-      Application started. Press Ctrl+C to shut down.
-info: Microsoft.Hosting.Lifetime[0]
-      Hosting environment: Production
-info: ElmTime.Platform.WebService.StartupAdminInterface[0]
-      Started the public app at 'http://[::]:80'.
-Completed starting the web server with the admin interface at 'http://*:4000'.
-```
-
-+ As the program keeps running, it will eventually write more to the same shell window, so the last output there can become something else.
-+ With the command above, the program will try to use network port 80 on your system. In case this network port is already in use by another process, the command fails. In this case you get an error message containing the following text:
+The command starts a web server on port 80. If the port is already in use, the command fails with a message like this:
 
 > System.IO.IOException: Failed to bind to address http://[::]:80: address already in use.
 
@@ -161,3 +99,11 @@ Under the save button, you get tools for closer examination of the memory readin
 ### Enabling the Elm Inspection ('Debugger') Tool
 
 To use the Elm inspection tool in the frontend, open the page http://localhost:80/with-inspector instead of http://localhost:80
+
+## Building the standalone frontend
+
+From `implement/alternate-ui/source`, run:
+
+```powershell
+& "C:\path\to\pine.exe" elm make src/Frontend/Main.elm --output=./eve-online-alternate-ui.html
+```
