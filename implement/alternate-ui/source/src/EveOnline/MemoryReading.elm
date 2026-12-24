@@ -56,6 +56,11 @@ decodeMemoryReadingFromString =
     Json.Decode.decodeString uiTreeNodeDecoder
 
 
+decodeMemoryReadingFromValue : Json.Encode.Value -> Result Json.Decode.Error UITreeNode
+decodeMemoryReadingFromValue =
+    Json.Decode.decodeValue uiTreeNodeDecoder
+
+
 uiTreeNodeDecoder : Json.Decode.Decoder UITreeNode
 uiTreeNodeDecoder =
     Json.Decode.map5

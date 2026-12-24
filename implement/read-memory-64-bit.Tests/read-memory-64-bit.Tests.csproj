@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <None Update="TestData/2026-12-19-overview/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../alternate-ui/source/src/EveOnline/MemoryReading.elm" Link="TestData/Elm/MemoryReading.elm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../alternate-ui/source/src/EveOnline/ParseUserInterface.elm" Link="TestData/Elm/ParseUserInterface.elm" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

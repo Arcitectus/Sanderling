@@ -56,6 +56,17 @@ Parsed `UITreeNode` instances own their backing storage without copying it. The 
 
 Call `EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth, existingTree)` to offer a previously parsed tree for reuse. The reader still reads current memory: a node is reused only when its address, type, attributes, and ordered children match. If a node changes, its unchanged descendants and attribute storage can still be shared. The parser does not cache trees between calls. Use the unprojected tree returned by the parser, not the result of `WithOtherDictEntriesRemoved()`, to get the most reuse.
 
+`EveOnline64.EncodeMemoryReadingToPine(reading, previousEncoding, includeOtherDictEntriesKeys: false)` encodes the unprojected snapshot as a Pine value representing Elm's `Json.Encode.Value`. `EncodedMemoryReading.Value` is the input to `Json.Decode.decodeValue`; retain the encoding alongside the original reading to reuse unchanged nodes on the next call. The `false` option applies the legacy `WithOtherDictEntriesRemoved()` projection without copying the snapshot. Omit it for the full reading. The text serializer remains available for exports and text-only transports.
+
+To print the warmed latency of reading, encoding, and parsing the overview fixtures through `parseUITreeWithDisplayRegionFromUITree`, along with managed allocations during encoding, run:
+
+```sh
+dotnet test --solution implement/read-memory-64-bit/Sanderling.slnx --configuration Release --output Detailed \
+  -- --filter-method '*ProfilePineElmMemoryReadingAndDisplayRegionParsing' --show-stdout All
+```
+
+Both paths run the checked-in alternate UI parser on PineVM: the comparison measures JSON text versus a direct Pine value, excluding Elm compilation, live process I/O, and BotLab transport.
+
 ## Sources
 
 + Discussion of the approach to read the UI Tree from the EVE Online client process. (Artifacts for 32-bit back then):

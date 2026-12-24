@@ -10,7 +10,7 @@ using System.Runtime.Versioning;
 namespace read_memory_64_bit;
 
 
-public class EveOnline64
+public partial class EveOnline64
 {
     [SupportedOSPlatform("windows")]
     static public IImmutableList<ulong> EnumeratePossibleAddressesForUIRootObjectsFromProcessId(int processId)

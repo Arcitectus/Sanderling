@@ -12,7 +12,7 @@ using Xunit;
 
 namespace read_memory_64_bit.Tests;
 
-public class EveOnline64Tests
+public partial class EveOnline64Tests
 {
     [Fact]
     public void ReadsOverviewSequenceFromRawMemoryAndReusesExactlyTheUnchangedNodes()
