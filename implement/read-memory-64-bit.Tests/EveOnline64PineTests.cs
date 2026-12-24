@@ -163,12 +163,14 @@ public partial class EveOnline64Tests
         UITreeNode? previousReading = null;
         EveOnline64.EncodedMemoryReading? previousEncoding = null;
         Dictionary<ulong, (UITreeNode Source, PineValue Value)>? previousNodes = null;
-        var childrenKey = ElmValueEncoding.StringAsPineValue("children");
 
         for (var index = 1; index <= 5; ++index)
         {
             var (_, address, reader) = ReadOverviewFixture(index);
             var reading = EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99, previousReading);
+
+            // Give Pine an independently encoded tree to intern before testing reuse.
+            var fresh = EveOnline64.EncodeMemoryReadingToPine(reading, includeOtherDictEntriesKeys: false);
 
             var encoded =
                 EveOnline64.EncodeMemoryReadingToPine(reading, previousEncoding, includeOtherDictEntriesKeys: false);
@@ -177,11 +179,15 @@ public partial class EveOnline64Tests
                 encoded,
                 EveOnline64.EncodeMemoryReadingToPine(reading, encoded, includeOtherDictEntriesKeys: false));
 
-            Assert.Equal(
-                EveOnline64.EncodeMemoryReadingToPine(reading, includeOtherDictEntriesKeys: false).Value,
-                encoded.Value);
+            Assert.Equal(fresh.Value, encoded.Value);
 
-            var nodes = IndexNodes(reading, encoded.Value).ToDictionary(item => item.Source.pythonObjectAddress);
+            // Pine can intern an equal parent containing different child instances. Check the node cache directly.
+            var nodes =
+                reading.EnumerateSelfAndDescendants().ToDictionary(
+                    node => node.pythonObjectAddress,
+                    node => (
+                        Source: node,
+                        Value: EveOnline64.EncodeMemoryReadingToPine(node, encoded, includeOtherDictEntriesKeys: false).Value));
 
             if (previousNodes is not null)
             {
@@ -198,30 +204,13 @@ public partial class EveOnline64Tests
                 }
 
                 Assert.True(hits > 100, $"Expected reuse on reading {index}, got {hits} unchanged nodes.");
-                Assert.NotSame(previousEncoding!.Value, encoded.Value);
+                Assert.NotEqual(previousEncoding!.Value, encoded.Value);
             }
 
             previousReading = reading;
             previousEncoding = encoded;
             previousNodes = nodes;
-        }
-
-        IEnumerable<(UITreeNode Source, PineValue Value)> IndexNodes(UITreeNode source, PineValue value)
-        {
-            yield return (source, value);
-
-            if (source.children.IsDefaultOrEmpty)
-                yield break;
-
-            var (_, array) = ReadTag(ReadJsonField(value, childrenKey));
-            var items = ((PineValue.ListValue)array.Span[0]).Items;
-            Assert.Equal(source.children.Length, items.Length);
-
-            for (var index = 0; index < items.Length; ++index)
-            {
-                foreach (var child in IndexNodes(source.children[index], items.Span[index]))
-                    yield return child;
-            }
+            GC.KeepAlive(fresh);
         }
     }
 
