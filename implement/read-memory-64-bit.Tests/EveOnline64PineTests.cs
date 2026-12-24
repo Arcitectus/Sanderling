@@ -1,10 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
 using Pine.Core.CodeAnalysis;
 using Pine.Core.Elm;
 using Pine.Core.Elm.ElmInElm;
@@ -13,13 +6,21 @@ using Pine.Core.IntermediateVM;
 using Pine.Core.PineLanguage;
 using Pine.Core.Runtime;
 using Pine.Core.Runtime.IntermediateVM;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace read_memory_64_bit.Tests;
 
 public partial class EveOnline64Tests
 {
-    const string EncodeModule = """
+    const string EncodeModule =
+        """
         module MemoryReadingEncode exposing (render)
 
         import Json.Encode
@@ -29,7 +30,8 @@ public partial class EveOnline64Tests
             Json.Encode.encode 0 value
         """;
 
-    const string ParseModule = """
+    const string ParseModule =
+        """
         module MemoryReadingProfile exposing (parseText, parseValue)
 
         import EveOnline.MemoryReading as MemoryReading
@@ -49,7 +51,8 @@ public partial class EveOnline64Tests
         """;
 
     static readonly Lazy<PineValue> RenderFunction =
-        new(() => CompileElm(BundledFiles.ElmKernelModulesDefault.Value, "MemoryReadingEncode", EncodeModule)["render"]);
+        new(
+            () => CompileElm(BundledFiles.ElmKernelModulesDefault.Value, "MemoryReadingEncode", EncodeModule)["render"]);
 
     [Fact]
     public void PineEncodingRendersTheSameJsonAsTheLegacySerializer()
@@ -67,8 +70,11 @@ public partial class EveOnline64Tests
             var projected = EveOnline64.EncodeMemoryReadingToPine(reading, full, includeOtherDictEntriesKeys: false);
 
             Assert.Equal(EveOnline64.SerializeMemoryReadingNodeToJson(reading), RenderJson(vm, full.Value));
-            Assert.Equal(EveOnline64.SerializeMemoryReadingNodeToJson(reading.WithOtherDictEntriesRemoved()),
+
+            Assert.Equal(
+                EveOnline64.SerializeMemoryReadingNodeToJson(reading.WithOtherDictEntriesRemoved()),
                 RenderJson(vm, projected.Value));
+
             previous = projected;
             previousReading = reading;
         }
@@ -89,21 +95,40 @@ public partial class EveOnline64Tests
         var color = memory.Words(0x18, 1, memory.Type("PyColor"), memory.Dict((memory.String(strType, "_a"), alpha)));
         var bunch = memory.DictWithType(memory.Type("Bunch"), (numberKey, big));
         var text = "Caf\u00e9 \U0001f600 <\"\\>\n";
-        var unicode = memory.Words(0x20, 1, memory.Type("unicode"), (ulong)text.Length,
-            memory.Add(Encoding.Unicode.GetBytes(text)));
-        var link = memory.Words(0x40, 1, memory.Type("Link"), 0,
-            memory.DictWithType(memory.Type("dict"), (textKey, unicode), (numberKey, big)));
+
+        var unicode =
+            memory.Words(
+                0x20,
+                1,
+                memory.Type("unicode"),
+                (ulong)text.Length,
+                memory.Add(Encoding.Unicode.GetBytes(text)));
+
+        var link =
+            memory.Words(
+                0x40,
+                1,
+                memory.Type("Link"),
+                0,
+                memory.DictWithType(memory.Type("dict"), (textKey, unicode), (numberKey, big)));
+
         var generic = memory.Words(0x20, 1, memory.Type("Other"));
         var display = memory.Words(0x18, 1, memory.Type("bool"), 1);
-        var root = memory.Words(0x30, 1, memory.Type("UIRoot"), memory.Dict(
-            (memory.String(strType, "_setText"), link),
-            (memory.String(strType, "_sr"), bunch),
-            (memory.String(strType, "_color"), color),
-            (memory.String(strType, "_lastValue"), exponent),
-            (memory.String(strType, "_displayX"), negativeZero),
-            (memory.String(strType, "_display"), display),
-            (memory.String(strType, "_hint"), generic),
-            (memory.String(strType, "unrelated"), big)));
+
+        var root =
+            memory.Words(
+                0x30,
+                1,
+                memory.Type("UIRoot"),
+                memory.Dict(
+                    (memory.String(strType, "_setText"), link),
+                    (memory.String(strType, "_sr"), bunch),
+                    (memory.String(strType, "_color"), color),
+                    (memory.String(strType, "_lastValue"), exponent),
+                    (memory.String(strType, "_displayX"), negativeZero),
+                    (memory.String(strType, "_display"), display),
+                    (memory.String(strType, "_hint"), generic),
+                    (memory.String(strType, "unrelated"), big)));
 
         var reading = EveOnline64.ReadUITreeFromAddress(root, memory.Reader(), maxDepth: 99);
         var encoded = EveOnline64.EncodeMemoryReadingToPine(reading);
@@ -125,7 +150,10 @@ public partial class EveOnline64Tests
             Assert.True(JsonElement.DeepEquals(expected.RootElement, actual.RootElement));
             var entries = actual.RootElement.GetProperty("dictEntriesOfInterest");
             Assert.Equal("-0", entries.GetProperty("_displayX").GetRawText());
-            Assert.Equal(text, entries.GetProperty("_setText").GetProperty("dictEntriesOfInterest").GetProperty("_text").GetString());
+
+            Assert.Equal(
+                text,
+                entries.GetProperty("_setText").GetProperty("dictEntriesOfInterest").GetProperty("_text").GetString());
         }
     }
 
@@ -141,17 +169,28 @@ public partial class EveOnline64Tests
         {
             var (_, address, reader) = ReadOverviewFixture(index);
             var reading = EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99, previousReading);
-            var encoded = EveOnline64.EncodeMemoryReadingToPine(reading, previousEncoding, includeOtherDictEntriesKeys: false);
-            Assert.Same(encoded, EveOnline64.EncodeMemoryReadingToPine(reading, encoded, includeOtherDictEntriesKeys: false));
-            Assert.Equal(EveOnline64.EncodeMemoryReadingToPine(reading, includeOtherDictEntriesKeys: false).Value, encoded.Value);
+
+            var encoded =
+                EveOnline64.EncodeMemoryReadingToPine(reading, previousEncoding, includeOtherDictEntriesKeys: false);
+
+            Assert.Same(
+                encoded,
+                EveOnline64.EncodeMemoryReadingToPine(reading, encoded, includeOtherDictEntriesKeys: false));
+
+            Assert.Equal(
+                EveOnline64.EncodeMemoryReadingToPine(reading, includeOtherDictEntriesKeys: false).Value,
+                encoded.Value);
 
             var nodes = IndexNodes(reading, encoded.Value).ToDictionary(item => item.Source.pythonObjectAddress);
+
             if (previousNodes is not null)
             {
                 var hits = 0;
+
                 foreach (var (nodeAddress, node) in nodes)
                 {
-                    if (previousNodes.TryGetValue(nodeAddress, out var prior) && ReferenceEquals(node.Source, prior.Source))
+                    if (previousNodes.TryGetValue(nodeAddress, out var prior) &&
+                        ReferenceEquals(node.Source, prior.Source))
                     {
                         Assert.Same(prior.Value, node.Value);
                         ++hits;
@@ -196,7 +235,10 @@ public partial class EveOnline64Tests
 
         var (_, warmAddress, warmReader) = ReadOverviewFixture(1);
         var previousReading = EveOnline64.ReadUITreeFromAddress(warmAddress, warmReader, maxDepth: 99);
-        var previousEncoding = EveOnline64.EncodeMemoryReadingToPine(previousReading, includeOtherDictEntriesKeys: false);
+
+        var previousEncoding =
+            EveOnline64.EncodeMemoryReadingToPine(previousReading, includeOtherDictEntriesKeys: false);
+
         AssertSameParsedTree(
             Apply(textVm, functions["parseText"], ToLegacyInput(previousReading)),
             Apply(valueVm, functions["parseValue"], previousEncoding.Value));
@@ -204,13 +246,26 @@ public partial class EveOnline64Tests
         for (var index = 2; index <= 5; ++index)
         {
             var (_, address, reader) = ReadOverviewFixture(index);
-            var (reading, readTime, _) = Measure(() => EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99, previousReading));
+
+            var (reading, readTime, _) =
+                Measure(
+                    () => EveOnline64.ReadUITreeFromAddress(address, reader, maxDepth: 99, previousReading));
+
             var (legacyInput, textEncodeTime, textEncodeBytes) = Measure(() => ToLegacyInput(reading));
-            var (directInput, valueEncodeTime, valueEncodeBytes) = Measure(() =>
-                EveOnline64.EncodeMemoryReadingToPine(reading, previousEncoding, includeOtherDictEntriesKeys: false));
+
+            var (directInput, valueEncodeTime, valueEncodeBytes) =
+                Measure(
+                    () =>
+                    EveOnline64.EncodeMemoryReadingToPine(
+                        reading,
+                        previousEncoding,
+                        includeOtherDictEntriesKeys: false));
 
             var (legacyParsed, textParseTime, _) = Measure(() => Apply(textVm, functions["parseText"], legacyInput));
-            var (directParsed, valueParseTime, _) = Measure(() => Apply(valueVm, functions["parseValue"], directInput.Value));
+
+            var (directParsed, valueParseTime, _) =
+                Measure(() => Apply(valueVm, functions["parseValue"], directInput.Value));
+
             AssertSameParsedTree(legacyParsed, directParsed);
 
             TestContext.Current.TestOutputHelper!.WriteLine(
@@ -225,7 +280,8 @@ public partial class EveOnline64Tests
         }
 
         static PineValue ToLegacyInput(UITreeNode reading) =>
-            ElmValueEncoding.StringAsPineValue(EveOnline64.SerializeMemoryReadingNodeToJson(reading.WithOtherDictEntriesRemoved()));
+            ElmValueEncoding.StringAsPineValue(
+                EveOnline64.SerializeMemoryReadingNodeToJson(reading.WithOtherDictEntriesRemoved()));
 
         static void AssertSameParsedTree(PineValue legacy, PineValue direct)
         {
@@ -248,7 +304,14 @@ public partial class EveOnline64Tests
         var tree = BundledFiles.ElmKernelModulesDefault.Value;
 
         foreach (var module in new[] { "MemoryReading.elm", "ParseUserInterface.elm" })
-            tree = tree.SetNodeAtPathSorted([module], FileTree.File(File.ReadAllBytes(Path.Combine(sourceDirectory, module))));
+        {
+            tree =
+                tree.SetNodeAtPathSorted(
+                    [
+                    module
+                    ],
+                    FileTree.File(File.ReadAllBytes(Path.Combine(sourceDirectory, module))));
+        }
 
         return tree;
     }
@@ -257,13 +320,21 @@ public partial class EveOnline64Tests
     {
         string[] modulePath = [moduleName + ".elm"];
         var sources = tree.SetNodeAtPathSorted(modulePath, FileTree.File(Encoding.UTF8.GetBytes(moduleSource)));
-        var compilation = ElmSourceCompilation.CompileInteractiveEnvironmentFromFiles(sources, [modulePath])
+
+        var compilation =
+            ElmSourceCompilation.CompileInteractiveEnvironmentFromFiles(sources, [modulePath])
             .Extract(error => throw new InvalidOperationException(error));
-        var evaluated = ElmSourceCompilation.EvaluateZeroParameterRoots(compilation.compiledEnvValue,
+
+        var evaluated =
+            ElmSourceCompilation.EvaluateZeroParameterRoots(
+                compilation.compiledEnvValue,
                 DirectInterpreter.WithLocalEvalCache(new PineVMParseCache()))
             .Extract(error => throw new InvalidOperationException(error));
-        return ElmInteractiveEnvironment.ParseInteractiveEnvironment(evaluated)
-            .Extract(error => throw new InvalidOperationException(error)).Modules.Single(module => module.moduleName == moduleName)
+
+        return
+            ElmInteractiveEnvironment.ParseInteractiveEnvironment(evaluated)
+            .Extract(error => throw new InvalidOperationException(error)).Modules.Single(
+                module => module.moduleName == moduleName)
             .moduleContent.FunctionDeclarations;
     }
 
@@ -289,9 +360,10 @@ public partial class EveOnline64Tests
 
     static PineValue Apply(PineVM vm, PineValue function, PineValue argument) =>
         vm.EvaluateExpressionOnCustomStack(
-                new Expression.Eval(Expression.LitralInst(function), Expression.LitralInst(argument)),
-                PineValue.EmptyBlob, MemoryReadingEvalConfig)
-            .Extract(error => throw new InvalidOperationException(error.ToString())).ReturnValue.Evaluate();
+            new Expression.Eval(Expression.LitralInst(function), Expression.LitralInst(argument)),
+            PineValue.EmptyBlob,
+            MemoryReadingEvalConfig)
+        .Extract(error => throw new InvalidOperationException(error.ToString())).ReturnValue.Evaluate();
 
     static (string tagName, ReadOnlyMemory<PineValue> args) ReadTag(PineValue tagged) =>
         ElmValueEncoding.ParseAsTag(tagged).Extract(error => throw new InvalidOperationException(error));
@@ -300,9 +372,11 @@ public partial class EveOnline64Tests
     {
         var (tag, args) = ReadTag(jsonObject);
         Assert.Equal("ObjectValue", tag);
+
         foreach (var field in ((PineValue.ListValue)args.Span[0]).Items.Span)
         {
             var pair = ((PineValue.ListValue)field).Items.Span;
+
             if (pair[0].Equals(key))
                 return pair[1];
         }
@@ -312,7 +386,9 @@ public partial class EveOnline64Tests
 
     static string RenderJson(PineVM vm, PineValue value) =>
         ElmValueEncoding.PineValueAsElmValue(Apply(vm, RenderFunction.Value, value), null, null)
-            .Extract(error => throw new InvalidOperationException(error)) is ElmValue.ElmString text
-                ? text.Value
-                : throw new InvalidOperationException("Elm JSON encoder did not return a string.");
+        .Extract(error => throw new InvalidOperationException(error)) is ElmValue.ElmString text
+        ?
+        text.Value
+        :
+        throw new InvalidOperationException("Elm JSON encoder did not return a string.");
 }
