@@ -185,9 +185,8 @@ public partial class EveOnline64Tests
             var nodes =
                 reading.EnumerateSelfAndDescendants().ToDictionary(
                     node => node.pythonObjectAddress,
-                    node => (
-                        Source: node,
-                        Value: EveOnline64.EncodeMemoryReadingToPine(node, encoded, includeOtherDictEntriesKeys: false).Value));
+                    node => (Source: node,
+                    Value: EveOnline64.EncodeMemoryReadingToPine(node, encoded, includeOtherDictEntriesKeys: false).Value));
 
             if (previousNodes is not null)
             {

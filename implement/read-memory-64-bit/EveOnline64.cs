@@ -932,8 +932,11 @@ public partial class EveOnline64
 
                     var representation = GetDictEntryValueRepresentation(value, previousValue);
 
-                    if (representation is UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                    if (representation is
+                        UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                    {
                         continue;
+                    }
 
                     if (keyString is "children")
                         childrenAddress = value;
