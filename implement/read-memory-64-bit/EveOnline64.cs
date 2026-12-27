@@ -10,7 +10,7 @@ using System.Runtime.Versioning;
 namespace read_memory_64_bit;
 
 
-public class EveOnline64
+public partial class EveOnline64
 {
     [SupportedOSPlatform("windows")]
     static public IImmutableList<ulong> EnumeratePossibleAddressesForUIRootObjectsFromProcessId(int processId)
@@ -932,8 +932,11 @@ public class EveOnline64
 
                     var representation = GetDictEntryValueRepresentation(value, previousValue);
 
-                    if (representation is UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                    if (representation is
+                        UITreeNode.DictEntryValueGenericRepresentation { pythonObjectTypeName: "NoneType" })
+                    {
                         continue;
+                    }
 
                     if (keyString is "children")
                         childrenAddress = value;
