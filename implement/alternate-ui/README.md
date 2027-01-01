@@ -37,7 +37,7 @@ Developers use the parsing library to make ratting, mining, and mission running 
 
 Using the Pine runtime, we can run the alternative UI directly from the source code, loading directly from GitHub or a copy on the local file system.
 
-Download `pine-bin-v0.6.1-win-x64.zip` from the [Pine 0.6.1 release](https://github.com/pine-vm/pine/releases/tag/v0.6.1) and extract it. It contains `pine.exe` and does not require a separate .NET runtime installation.
+Download `pine-bin-v0.7.1-win-x64.zip` from the [Pine 0.7.1 release](https://github.com/pine-vm/pine/releases/tag/v0.7.1) and extract it. It contains `pine.exe` and does not require a separate .NET runtime installation.
 
 ## Usage
 
