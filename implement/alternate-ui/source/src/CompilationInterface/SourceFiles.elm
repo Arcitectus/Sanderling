@@ -1,6 +1,6 @@
 module CompilationInterface.SourceFiles exposing (..)
 
-{-| For documentation of the compilation interface, see <https://github.com/pine-vm/pine/blob/v0.6.1/guide/customizing-elm-app-builds-with-compilation-interfaces.md#compilationinterfacesourcefiles-module>
+{-| For documentation of the compilation interface, see <https://github.com/pine-vm/pine/blob/v0.7.1/guide/customizing-elm-app-builds-with-compilation-interfaces.md#compilationinterfacesourcefiles-module>
 -}
 
 import Basics

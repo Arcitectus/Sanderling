@@ -4,7 +4,6 @@ using Pine.Core.Elm.ElmInElm;
 using Pine.Core.Files;
 using Pine.Core.IntermediateVM;
 using Pine.Core.PineLanguage;
-using Pine.Core.Runtime;
 using Pine.Core.Runtime.IntermediateVM;
 using System;
 using System.Collections.Generic;
@@ -316,7 +315,7 @@ public partial class EveOnline64Tests
         var evaluated =
             ElmSourceCompilation.EvaluateZeroParameterRoots(
                 compilation.compiledEnvValue,
-                DirectInterpreter.WithLocalEvalCache(new PineVMParseCache()))
+                CreateMemoryReadingVm())
             .Extract(error => throw new InvalidOperationException(error));
 
         return

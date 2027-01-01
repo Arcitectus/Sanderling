@@ -1,6 +1,6 @@
 module CompilationInterface.ElmMake exposing (..)
 
-{-| For documentation of the compilation interface, see <https://github.com/pine-vm/pine/blob/v0.6.1/guide/customizing-elm-app-builds-with-compilation-interfaces.md#compilationinterfaceelmmake-module>
+{-| For documentation of the compilation interface, see <https://github.com/pine-vm/pine/blob/v0.7.1/guide/customizing-elm-app-builds-with-compilation-interfaces.md#compilationinterfaceelmmake-module>
 -}
 
 import Basics
